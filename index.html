@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EngPlay – Học tiếng Anh qua trò chơi, luyện thi Cambridge & IELTS</title>
+  <meta name="description" content="EngPlay: 14 trò chơi tiếng Anh tương tác, hơn 470 từ vựng từ A1 đến C2, bộ đề luyện thi Cambridge, IELTS, TOEIC và chấm phát âm bằng giọng nói. Học thử miễn phí.">
+  <meta name="theme-color" content="#173a6a">
+  <meta property="og:title" content="EngPlay – Học tiếng Anh qua trò chơi">
+  <meta property="og:description" content="14 trò chơi tương tác · 470+ từ vựng A1–C2 · Luyện thi Cambridge, IELTS, TOEIC">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ef; --paper: #fbfaf7; --surface: #fff; --ink: #121826; --muted: #5d6676; --line: #e2ded5;
+      --navy: #173a6a; --navy-2: #0f2a50; --accent: #e0602b; --ok: #1b8a57; --gold: #b7791f;
+      --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p { margin: 0; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .ic { vertical-align: -0.22em; flex-shrink: 0; }
+
+    /* Điều hướng */
+    .nav { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .nav-in { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .logo-mark { border-radius: 8px; display: block; }
+    .menu { display: flex; gap: 30px; font-size: 0.92rem; font-weight: 500; color: var(--muted); }
+    .menu a:hover { color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; border: 1px solid transparent; transition: background .15s, border-color .15s, transform .1s; cursor: pointer; }
+    .btn:active { transform: translateY(1px); }
+    .btn-pri { background: var(--navy); color: #fff; }
+    .btn-pri:hover { background: var(--navy-2); }
+    .btn-acc { background: var(--accent); color: #fff; }
+    .btn-acc:hover { filter: brightness(1.06); }
+    .btn-line { background: transparent; border-color: #c9c4b8; color: var(--ink); }
+    .btn-line:hover { background: #fff; border-color: var(--ink); }
+    .btn-lg { padding: 15px 28px; font-size: 1rem; border-radius: 12px; }
+
+    /* Hero */
+    .hero { padding: 76px 0 84px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 22px; }
+    .eyebrow::before { content: ''; width: 28px; height: 2px; background: var(--accent); }
+    h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2.5rem, 5.2vw, 4rem); line-height: 1.08; letter-spacing: -0.025em; }
+    h1 em { font-style: italic; color: var(--navy); }
+    .lead { font-size: 1.15rem; color: var(--muted); max-width: 520px; margin: 22px 0 32px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .fine { margin-top: 20px; font-size: 0.86rem; color: var(--muted); display: flex; gap: 20px; flex-wrap: wrap; }
+    .fine span { display: inline-flex; align-items: center; gap: 6px; }
+    .fine .ic { color: var(--ok); }
+
+    /* Khung điện thoại minh hoạ */
+    .stage { position: relative; display: grid; place-items: center; }
+    .stage::before { content: ''; position: absolute; inset: 6% 8%; background: #e7e2d6; border-radius: 28px; transform: rotate(3deg); }
+    .phone { position: relative; width: 300px; background: var(--paper); border: 1px solid #cfc9bb; border-radius: 34px; padding: 14px; box-shadow: 0 30px 60px rgba(18, 24, 38, 0.18); }
+    .ph-top { display: flex; align-items: center; gap: 10px; padding: 4px 4px 12px; }
+    .ph-bar { flex: 1; height: 6px; background: #e8e4da; border-radius: 6px; overflow: hidden; }
+    .ph-bar i { display: block; height: 100%; width: 40%; background: var(--navy); border-radius: 6px; }
+    .ph-chip { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+    .ph-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; text-align: center; padding: 18px 12px 16px; }
+    .ph-q { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .ph-emoji { font-size: 3.4rem; line-height: 1.2; margin: 6px 0 2px; }
+    .ph-word { font-family: var(--serif); font-size: 1.7rem; font-weight: 600; }
+    .ph-opts { display: grid; gap: 8px; margin-top: 12px; }
+    .ph-opt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; font-size: 0.9rem; font-weight: 600; }
+    .ph-opt kbd { font-family: var(--sans); width: 20px; height: 20px; border-radius: 5px; background: #efede6; color: var(--muted); font-size: 0.68rem; display: grid; place-items: center; }
+    .ph-opt.ok { border-color: var(--ok); background: #e3f4ea; color: var(--ok); }
+    .ph-opt.ok kbd { background: var(--ok); color: #fff; }
+    .ph-foot { display: flex; justify-content: space-between; padding: 12px 4px 2px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+    /* Dải số liệu */
+    .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); }
+    .strip-in { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .stat { padding: 30px 24px; border-left: 1px solid var(--line); }
+    .stat:first-child { border-left: none; padding-left: 0; }
+    .stat b { display: block; font-family: var(--serif); font-size: 2.4rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+    .stat span { font-size: 0.88rem; color: var(--muted); }
+
+    section { padding: 92px 0; }
+    .sec-head { max-width: 640px; margin-bottom: 48px; }
+    .sec-head .eyebrow { margin-bottom: 16px; }
+    h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.9rem, 3.4vw, 2.7rem); line-height: 1.15; letter-spacing: -0.02em; }
+    .sec-head p { margin-top: 14px; color: var(--muted); font-size: 1.05rem; }
+
+    /* Bốn kỹ năng */
+    .skills { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+    .skill { padding: 28px 24px 30px; border-left: 1px solid var(--line); }
+    .skill:first-child { border-left: none; }
+    .skill .ic { color: var(--navy); margin-bottom: 18px; }
+    .skill h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .skill p { font-size: 0.92rem; color: var(--muted); }
+    .skill small { display: block; margin-top: 14px; font-size: 0.78rem; color: var(--navy); font-weight: 600; }
+
+    /* Danh mục trò chơi */
+    .games { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .glist { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 56px; }
+    .grow { display: flex; align-items: flex-start; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+    .grow .gi { width: 42px; height: 42px; border-radius: 11px; background: #e8eef7; color: var(--navy); display: grid; place-items: center; flex-shrink: 0; }
+    .grow b { display: flex; align-items: center; gap: 10px; font-size: 1rem; }
+    .grow p { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
+    .tag { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; }
+    .tag.free { background: #e3f4ea; color: var(--ok); }
+    .tag.pro { background: #f8efd9; color: #8a5a12; }
+
+    /* Luyện thi */
+    .exam { background: var(--navy-2); color: #fff; }
+    .exam .eyebrow { color: #f2a67f; }
+    .exam .eyebrow::before { background: #f2a67f; }
+    .exam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+    .exam p.sub { color: #b9c6dc; margin-top: 16px; font-size: 1.05rem; }
+    .exam ul { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+    .exam li { display: flex; gap: 12px; color: #dce5f2; font-size: 0.96rem; }
+    .exam li .ic { color: #f2a67f; margin-top: 4px; }
+    .ladder { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .ladder th { text-align: left; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8fa3c4; font-weight: 600; padding: 0 0 12px; }
+    .ladder td { padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.14); }
+    .ladder td:first-child { font-weight: 600; }
+    .ladder td:nth-child(2) { color: #f2a67f; font-weight: 700; }
+    .ladder td:last-child { color: #b9c6dc; }
+    .note { margin-top: 18px; font-size: 0.8rem; color: #8fa3c4; }
+    .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .topics span { font-size: 0.8rem; padding: 5px 11px; border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; color: #dce5f2; }
+
+    /* Quy trình */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: s; }
+    .step { counter-increment: s; }
+    .step::before { content: '0' counter(s); display: block; font-family: var(--serif); font-size: 2.6rem; font-weight: 500; color: var(--accent); line-height: 1; margin-bottom: 14px; }
+    .step h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .step p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Bảng giá */
+    .pricing { background: var(--paper); border-top: 1px solid var(--line); }
+    .plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 760px; align-items: stretch; }
+    .plan { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 26px; display: flex; flex-direction: column; }
+    .plan.best { border: 2px solid var(--navy); }
+    .plan .flag { position: absolute; top: -12px; left: 24px; background: var(--navy); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 10px; border-radius: 6px; }
+    .plan h3 { font-size: 1rem; font-weight: 600; color: var(--muted); }
+    .price { font-family: var(--serif); font-size: 2.6rem; font-weight: 600; letter-spacing: -0.02em; margin: 10px 0 2px; line-height: 1.1; }
+    .price small { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+    .plan .nt { font-size: 0.86rem; color: var(--accent); font-weight: 600; min-height: 1.4em; }
+    .plan ul { list-style: none; padding: 0; margin: 22px 0 26px; display: grid; gap: 10px; flex: 1; font-size: 0.92rem; }
+    .plan li { display: flex; gap: 10px; }
+    .plan li .ic { color: var(--ok); margin-top: 4px; }
+    .plan .btn { width: 100%; }
+    .free-note { margin-top: 28px; padding: 18px 22px; border: 1px dashed #c9c4b8; border-radius: 12px; font-size: 0.93rem; color: var(--muted); display: flex; gap: 12px; align-items: flex-start; }
+    .free-note .ic { color: var(--navy); margin-top: 3px; }
+    .free-note b { color: var(--ink); }
+
+    /* Hỏi đáp */
+    .faq { max-width: 760px; }
+    details { border-top: 1px solid var(--line); padding: 20px 0; }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; font-weight: 600; font-size: 1.02rem; display: flex; justify-content: space-between; gap: 20px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; font-size: 1.4rem; line-height: 1; color: var(--muted); font-weight: 400; }
+    details[open] summary::after { content: '–'; }
+    details p { margin-top: 12px; color: var(--muted); font-size: 0.96rem; max-width: 640px; }
+
+    .cta-band { background: var(--navy); color: #fff; padding: 72px 0; text-align: center; }
+    .cta-band h2 { color: #fff; max-width: 620px; margin: 0 auto; }
+    .cta-band p { color: #b9c6dc; margin: 14px 0 28px; }
+    footer { padding: 40px 0; font-size: 0.88rem; color: var(--muted); }
+    .foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+    .foot .links { display: flex; gap: 22px; flex-wrap: wrap; }
+    .foot a:hover { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .menu { display: none; }
+      .hero { padding: 48px 0 56px; }
+      .hero-grid, .exam-grid { grid-template-columns: 1fr; gap: 44px; }
+      .skills { grid-template-columns: repeat(2, 1fr); }
+      .skill:nth-child(3) { border-left: none; }
+      .skill:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .glist { grid-template-columns: 1fr; }
+      .steps, .plans { grid-template-columns: 1fr; }
+      .strip-in { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(3) { border-left: none; padding-left: 0; }
+      .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      section { padding: 64px 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-in">
+      <a href="#" class="logo" id="logo"></a>
+      <div class="menu">
+        <a href="#ky-nang">Phương pháp</a>
+        <a href="#tro-choi">Trò chơi</a>
+        <a href="#luyen-thi">Luyện thi</a>
+        <a href="#bang-gia">Bảng giá</a>
+        <a href="#hoi-dap">Hỏi đáp</a>
+      </div>
+      <a href="app.html" class="btn btn-pri">Vào học</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Học tiếng Anh tương tác · A1 đến C2</div>
+        <h1>Mỗi ngày năm phút. <em>Đủ đều</em> để giỏi lên thật sự.</h1>
+        <p class="lead">Từ vựng, nghe, phát âm và ngữ pháp được chia thành những trò chơi ngắn. Có bộ đề riêng cho Cambridge, IELTS và TOEIC khi bạn sẵn sàng đi xa hơn.</p>
+        <div class="cta">
+          <a href="app.html" class="btn btn-acc btn-lg">Học thử miễn phí</a>
+          <a href="#bang-gia" class="btn btn-line btn-lg">Xem bảng giá</a>
+        </div>
+        <div class="fine">
+          <span id="f1"></span><span id="f2"></span><span id="f3"></span>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="phone" aria-hidden="true">
+          <div class="ph-top"><div class="ph-bar"><i></i></div><span class="ph-chip">4 / 10</span></div>
+          <div class="ph-card">
+            <div class="ph-q">Từ này nghĩa là gì?</div>
+            <div class="ph-emoji">🐘</div>
+            <div class="ph-word">elephant</div>
+          </div>
+          <div class="ph-opts">
+            <div class="ph-opt"><kbd>1</kbd>con hươu cao cổ</div>
+            <div class="ph-opt ok"><kbd>2</kbd>con voi</div>
+            <div class="ph-opt"><kbd>3</kbd>con sư tử</div>
+            <div class="ph-opt"><kbd>4</kbd>con ngựa vằn</div>
+          </div>
+          <div class="ph-foot"><span>Đoán nghĩa · Động vật</span><span>Điểm 30</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="strip">
+    <div class="wrap strip-in">
+      <div class="stat"><b id="n-games">14</b><span>trò chơi tương tác</span></div>
+      <div class="stat"><b id="n-books">12</b><span>giáo trình Global Success 1–9 & Destination</span></div>
+      <div class="stat"><b id="n-words">900+</b><span>từ vựng có IPA, giải thích & phát âm</span></div>
+      <div class="stat"><b>Word</b><span>tải phiếu học tập & bài tập (.doc)</span></div>
+    </div>
+  </div>
+
+  <section id="ky-nang">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Phương pháp</div>
+        <h2>Luyện đủ bốn kỹ năng, không chỉ học thuộc lòng.</h2>
+        <p>Mỗi trò chơi nhắm vào một kỹ năng riêng, và hệ thống tự gom những từ bạn hay sai để nhắc lại đúng lúc.</p>
+      </div>
+      <div class="skills" id="skills"></div>
+    </div>
+  </section>
+
+  <section class="games" id="tro-choi">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Kho trò chơi</div>
+        <h2>Mười bốn cách khác nhau để ghi nhớ một từ.</h2>
+        <p>Mỗi lượt chơi kéo dài vài phút, có điểm số, chuỗi ngày học và mục tiêu hằng ngày để giữ nhịp luyện tập.</p>
+      </div>
+      <div class="glist" id="glist"></div>
+    </div>
+  </section>
+
+  <section class="exam" id="luyen-thi">
+    <div class="wrap exam-grid">
+      <div>
+        <div class="eyebrow">Luyện thi</div>
+        <h2>Bộ từ vựng và đề thử cho kỳ thi bạn đang nhắm tới.</h2>
+        <p class="sub">Từ vựng học thuật theo chủ đề thường gặp, kèm bài thi thử có giới hạn thời gian để làm quen áp lực phòng thi.</p>
+        <ul>
+          <li><span id="e1"></span><span>Trọn bộ <b>Global Success lớp 1–9</b> chia theo từng Unit chuẩn SGK: từ vựng, ngữ âm, ngữ pháp và bài tập bổ trợ.</span></li>
+          <li><span id="e2"></span><span><b>Destination B1, B2, C1 & C2</b> giải thích chi tiết từng từ vựng, phrasal verbs, collocations, ngữ pháp & bài tập chuyên sâu.</span></li>
+          <li><span id="e3"></span><span>Hỗ trợ <b>tải file Word (.doc)</b> chuẩn in A4 (Bảng từ vựng + Ngữ âm + Ngữ pháp + Phiếu bài tập & Đáp án) cho học sinh và giáo viên.</span></li>
+        </ul>
+        <div class="topics" id="examTopics"></div>
+      </div>
+      <div>
+        <table class="ladder">
+          <thead><tr><th>Chứng chỉ Cambridge</th><th>CEFR</th><th>IELTS tương đương</th></tr></thead>
+          <tbody>
+            <tr><td>KET (A2 Key)</td><td>A2</td><td>Dưới 4.0</td></tr>
+            <tr><td>PET (B1 Preliminary)</td><td>B1</td><td>4.0 – 5.0</td></tr>
+            <tr><td>FCE (B2 First)</td><td>B2</td><td>5.5 – 6.5</td></tr>
+            <tr><td>CAE (C1 Advanced)</td><td>C1</td><td>7.0 – 8.0</td></tr>
+            <tr><td>CPE (C2 Proficiency)</td><td>C2</td><td>8.5 – 9.0</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Bảng quy đổi mang tính tham khảo. EngPlay là công cụ ôn luyện độc lập, không phải đề thi chính thức và không liên kết với Cambridge hay IELTS.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Cách học</div>
+        <h2>Bắt đầu chỉ mất một phút.</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Chọn chủ đề</h3><p>Từ động vật, màu sắc cho người mới đến từ vựng học thuật cho người ôn thi.</p></div>
+        <div class="step"><h3>Chơi một lượt ngắn</h3><p>Mỗi trò chỉ vài phút. Nghe, nói, gõ và xếp câu, có phát âm chuẩn đi kèm.</p></div>
+        <div class="step"><h3>Ôn đúng chỗ còn yếu</h3><p>Ứng dụng nhớ những từ bạn hay nhầm và đưa chúng quay lại cho đến khi bạn thuộc.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="bang-gia">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Bảng giá</div>
+        <h2>Học thử trước, nâng cấp khi thấy hợp.</h2>
+        <p>Thanh toán một lần bằng chuyển khoản VietQR. Không tự động gia hạn, không phí ẩn.</p>
+      </div>
+      <div class="plans" id="plans"></div>
+      <div class="free-note" id="freeNote"></div>
+    </div>
+  </section>
+
+  <section id="hoi-dap">
+    <div class="wrap">
+      <div class="sec-head"><div class="eyebrow">Hỏi đáp</div><h2>Những câu thường gặp.</h2></div>
+      <div class="faq">
+        <details><summary>EngPlay phù hợp với ai?</summary><p>Học sinh từ tiểu học đến THPT, người đi làm muốn lấy lại nền tảng, và người đang ôn Cambridge, IELTS hoặc TOEIC. Ứng dụng chia theo bốn mức trình độ để bạn bắt đầu đúng chỗ.</p></details>
+        <details><summary>Có cần tải ứng dụng về máy không?</summary><p>Không bắt buộc. Bạn mở trực tiếp trên trình duyệt điện thoại hoặc máy tính. Nếu muốn, hãy chọn "Thêm vào màn hình chính" để dùng như một ứng dụng và học được cả khi mất mạng.</p></details>
+        <details><summary>Tính năng chấm phát âm hoạt động thế nào?</summary><p>Ứng dụng dùng chức năng nhận diện giọng nói của trình duyệt (hoạt động tốt nhất trên Chrome và Edge). Bạn đọc to từ hiển thị, hệ thống so khớp với từ chuẩn và cho biết mức độ chính xác. Đây là công cụ tham khảo, không thay thế giáo viên.</p></details>
+        <details><summary>Sau khi chuyển khoản tôi nhận mã kích hoạt ra sao?</summary><p>Trong ứng dụng, bạn quét mã VietQR, chuyển khoản đúng số tiền và nội dung được ghi sẵn. Sau khi xác nhận giao dịch, bạn sẽ nhận mã kích hoạt để nhập vào mục Nâng cấp và mở khoá ngay.</p></details>
+        <details><summary>Tiến trình học của tôi được lưu ở đâu?</summary><p>Dữ liệu được lưu ngay trên thiết bị của bạn. Bạn có thể sao lưu thành tệp và khôi phục sang thiết bị khác trong phần Hồ sơ.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-band">
+    <div class="wrap">
+      <h2>Thử một lượt chơi để xem có hợp với bạn không.</h2>
+      <p>Không cần đăng ký tài khoản.</p>
+      <a href="app.html" class="btn btn-acc btn-lg">Học thử miễn phí</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap foot">
+      <span id="copy"></span>
+      <div class="links" id="flinks"></div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/data-exam.js"></script>
+  <script src="js/data-books-gs15.js"></script>
+  <script src="js/data-books-gs69.js"></script>
+  <script src="js/data-books-dest.js"></script>
+  <script>
+    const C = EP.CONFIG, $ = id => document.getElementById(id);
+    $('logo').innerHTML = EP.logoMark(30) + '<span>' + C.APP_NAME + '</span>';
+    $('f1').innerHTML = EP.icon('check', 16) + 'Không cần đăng ký';
+    $('f2').innerHTML = EP.icon('check', 16) + 'Chạy trên điện thoại và máy tính';
+    $('f3').innerHTML = EP.icon('check', 16) + 'Dùng thử Premium 3 ngày';
+    $('e1').innerHTML = EP.icon('check', 16); $('e2').innerHTML = EP.icon('check', 16); $('e3').innerHTML = EP.icon('check', 16);
+
+    const GAMES = [
+      ['quiz', 'Đoán nghĩa', 'Chọn nghĩa đúng của từ, hai chiều Anh – Việt.', 1],
+      ['memory', 'Lật thẻ', 'Tìm cặp thẻ gồm hình minh hoạ và từ tương ứng.', 1],
+      ['listen', 'Nghe và chọn', 'Nghe phát âm, chọn hình đúng. Có chế độ đọc chậm.', 1],
+      ['match', 'Nối cặp', 'Nối từ tiếng Anh với nghĩa tiếng Việt.', 1],
+      ['scramble', 'Xếp chữ', 'Sắp xếp các chữ cái bị xáo trộn thành từ đúng.', 1],
+      ['truefalse', 'Đúng hay sai', 'Sáu mươi giây phản xạ nhanh với từng cặp từ – nghĩa.', 1],
+      ['spelling', 'Đánh vần', 'Nghe và gõ lại chính xác từng chữ cái.', 0],
+      ['balloon', 'Giải cứu bóng bay', 'Đoán từ trước khi những quả bóng bay hết.', 0],
+      ['sentence', 'Xếp câu', 'Ghép các từ rời thành câu hoàn chỉnh, ba mức độ.', 0],
+      ['grammar', 'Thử thách ngữ pháp', 'Điền từ đúng, có giải thích ngắn gọn sau mỗi câu.', 0],
+      ['speak', 'Luyện phát âm', 'Đọc to từ vựng và nhận điểm chính xác.', 0],
+      ['rain', 'Mưa từ vựng', 'Chạm đúng từ đang rơi trước khi chạm đất.', 0],
+      ['wordsearch', 'Tìm chữ', 'Tìm các từ ẩn trong bảng chữ cái.', 0],
+      ['exam', 'Thi thử Cambridge & IELTS', 'Đề tổng hợp có giới hạn thời gian, ước tính trình độ.', 0]
+    ];
+    $('glist').innerHTML = GAMES.map(g => `<div class="grow"><div class="gi">${EP.icon(g[0], 22)}</div><div><b>${g[1]}<span class="tag ${g[3] ? 'free' : 'pro'}">${g[3] ? 'Miễn phí' : 'Premium'}</span></b><p>${g[2]}</p></div></div>`).join('');
+
+    const SK = [
+      ['listen', 'Nghe', 'Nghe giọng đọc chuẩn, chọn đúng hình hoặc gõ lại từ vừa nghe.', 'Nghe và chọn · Đánh vần'],
+      ['speak', 'Nói', 'Đọc to từ vựng và nhận mức độ chính xác ngay lập tức.', 'Luyện phát âm'],
+      ['book', 'Đọc và từ vựng', 'Học theo chủ đề với thẻ hình, nối cặp và đoán nghĩa.', 'Đoán nghĩa · Lật thẻ · Nối cặp'],
+      ['grammar', 'Viết và ngữ pháp', 'Xếp câu, điền từ, hiểu vì sao đáp án đó đúng.', 'Xếp câu · Thử thách ngữ pháp']
+    ];
+    $('skills').innerHTML = SK.map(s => `<div class="skill">${EP.icon(s[0], 28)}<h3>${s[1]}</h3><p>${s[2]}</p><small>${s[3]}</small></div>`).join('');
+
+    const bookVocabCount = (EP.BOOKS || []).reduce((s, b) => s + (b.units ? b.units.reduce((x, u) => x + u.vocab.length, 0) : (b.vocab || []).length), 0);
+    $('n-words').textContent = (EP.ALL_WORDS.length + bookVocabCount) + '+';
+    $('n-books').textContent = (EP.BOOKS || []).length;
+    $('examTopics').innerHTML = ['Global Success 1–5', 'Global Success 6–9', 'Destination B1', 'Destination B2', 'Destination C1 & C2', 'Tải phiếu Word (.doc)', ...EP.TOPICS.filter(t => t.level === 4).map(t => t.vi)].map(t => `<span>${t}</span>`).join('');
+
+    const freeTopics = EP.TOPICS.filter(t => t.free).length;
+    $('plans').innerHTML = C.PLANS.map(p => `
+      <div class="plan ${p.best ? 'best' : ''}">
+        ${p.best ? '<span class="flag">Được chọn nhiều nhất</span>' : ''}
+        <h3>${p.name}</h3>
+        <div class="price">${p.price.toLocaleString('vi-VN')}đ <small>${p.period.trim()}</small></div>
+        <div class="nt">${p.note}</div>
+        <ul>
+          <li>${EP.icon('check', 16)}<span>Toàn bộ 14 trò chơi tương tác</span></li>
+          <li>${EP.icon('check', 16)}<span>Trọn bộ Global Success lớp 1–9 (đủ Unit) & Destination B1–C2</span></li>
+          <li>${EP.icon('check', 16)}<span>Giải thích chi tiết từ vựng, ngữ pháp, ngữ âm & bài tập bổ trợ</span></li>
+          <li>${EP.icon('check', 16)}<span>Tải không giới hạn file Word (.doc) phiếu từ vựng & bài tập</span></li>
+          <li>${EP.icon('check', 16)}<span>Dùng được khi không có mạng</span></li>
+        </ul>
+        <a href="app.html#/premium" class="btn ${p.best ? 'btn-pri' : 'btn-line'}">Chọn gói này</a>
+      </div>`).join('');
+    $('freeNote').innerHTML = EP.icon('gamepad', 20) + `<span><b>Bản miễn phí vẫn dùng được lâu dài:</b> 6 trò chơi và ${freeTopics} chủ đề đầu tiên không giới hạn lượt chơi. Mỗi tài khoản còn có thể dùng thử toàn bộ Premium trong 3 ngày.</span>`;
+
+    $('copy').textContent = '© ' + new Date().getFullYear() + ' ' + C.APP_NAME + '. Công cụ học tiếng Anh độc lập.';
+    const ok = k => C.CONTACT[k] && !/0000000000|yourpage|example|engplay\.vn/.test(C.CONTACT[k]);
+    const links = ['<a href="app.html">Ứng dụng</a>', '<a href="#bang-gia">Bảng giá</a>'];
+    if (ok('ZALO')) links.push(`<a href="${C.CONTACT.ZALO}" target="_blank" rel="noopener">Zalo</a>`);
+    if (ok('FACEBOOK')) links.push(`<a href="${C.CONTACT.FACEBOOK}" target="_blank" rel="noopener">Facebook</a>`);
+    if (ok('EMAIL')) links.push(`<a href="mailto:${C.CONTACT.EMAIL}">${C.CONTACT.EMAIL}</a>`);
+    $('flinks').innerHTML = links.join('');
+  </script>
+</body>
+</html>

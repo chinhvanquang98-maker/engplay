@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EngPlay – Học tiếng Anh qua trò chơi, luyện thi Cambridge & IELTS</title>
+  <meta name="description" content="EngPlay: 14 trò chơi tiếng Anh tương tác, hơn 470 từ vựng từ A1 đến C2, luyện thi Cambridge, IELTS, TOEIC và chấm phát âm bằng giọng nói.">
+  <meta name="theme-color" content="#173a6a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta property="og:title" content="EngPlay – Học tiếng Anh qua trò chơi">
+  <meta property="og:description" content="14 trò chơi tương tác · 470+ từ vựng A1–C2 · Luyện thi Cambridge, IELTS, TOEIC">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/home" class="brand" id="brand"></a>
+    <div class="tb-chips">
+      <button class="tb-chip" id="tb-streak" title="Chuỗi ngày học"></button>
+      <button class="tb-chip" id="tb-coins" title="Xu"></button>
+      <button class="tb-chip" id="tb-level" title="Cấp độ"></button>
+      <button class="tb-chip pro-chip" id="tb-pro"></button>
+      <button class="tb-chip vip-chip hidden" id="tb-vip"></button>
+    </div>
+  </header>
+
+  <main id="view" aria-live="polite"></main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Điều hướng chính"></nav>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <noscript><p style="padding:24px;text-align:center">Vui lòng bật JavaScript để sử dụng EngPlay.</p></noscript>
+
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/data-exam.js"></script>
+  <script src="js/data-books-gs15.js"></script>
+  <script src="js/data-books-gs69.js"></script>
+  <script src="js/data-books-dest.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/games-vocab.js"></script>
+  <script src="js/games-skill.js"></script>
+  <script src="js/word-export.js"></script>
+  <script src="js/books-ui.js"></script>
+  <script src="js/app.js"></script>
+  <script>EP.boot();</script>
+</body>
+</html>
