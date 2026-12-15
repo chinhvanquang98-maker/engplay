@@ -121,18 +121,41 @@ ${bodyHtml}
     }).filter(Boolean);
 
     const combinedEx = [...vocabEx, ...allEx];
-    if (combinedEx.length) {
-      const letters = ['A', 'B', 'C', 'D'];
-      html += `<div class="pb"></div><h2>PHIẾU BÀI TẬP BỔ TRỢ (${combinedEx.length} câu)</h2>`;
-      combinedEx.forEach((ex, i) => {
-        html += `<div class="q"><b>Câu ${i + 1} (${esc(ex.unit)}):</b> ${esc(ex.q)}<div class="opts">${ex.o.map((opt, k) => `${letters[k]}. ${esc(opt)}`).join(' &nbsp;&nbsp;&nbsp; ')}</div></div>`;
-      });
+    const fillEx = allVocab.filter(v => {
+      const re = new RegExp('\\b' + v.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      return v.ex && re.test(v.ex);
+    }).slice(0, 10).map(v => {
+      const re = new RegExp('\\b' + v.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      return { masked: v.ex.replace(re, '______________'), ans: v.en, vi: v.vi, ipa: v.ipa || '' };
+    });
 
-      html += `<div class="pb"></div><h2>ĐÁP ÁN & GIẢI THÍCH CHI TIẾT</h2><table><thead><tr><th style="width:10%">Câu</th><th style="width:12%">Đáp án</th><th>Giải thích</th></tr></thead><tbody>`;
-      combinedEx.forEach((ex, i) => {
-        html += `<tr><td><b>Câu ${i + 1}</b></td><td><b>${letters[ex.a]}</b> (${esc(ex.o[ex.a])})</td><td>${esc(ex.tip || '')}</td></tr>`;
-      });
-      html += `</tbody></table>`;
+    if (fillEx.length || combinedEx.length) {
+      const letters = ['A', 'B', 'C', 'D'];
+      html += `<div class="pb"></div><h2>PHIẾU BÀI TẬP BỔ TRỢ (${fillEx.length + combinedEx.length} câu)</h2>`;
+      if (fillEx.length) {
+        html += `<h3>Phần A. Điền từ vựng thích hợp vào chỗ trống (${fillEx.length} câu)</h3>`;
+        fillEx.forEach((f, i) => {
+          html += `<div class="q"><b>Câu ${i + 1}:</b> ${esc(f.masked)} <i>(${esc(f.vi)})</i></div>`;
+        });
+      }
+      if (combinedEx.length) {
+        html += `<h3>Phần B. Trắc nghiệm Từ vựng, Ngữ pháp & Ngữ âm (${combinedEx.length} câu)</h3>`;
+        combinedEx.forEach((ex, i) => {
+          html += `<div class="q"><b>Câu ${i + 1} (${esc(ex.unit)}):</b> ${esc(ex.q)}<div class="opts">${ex.o.map((opt, k) => `${letters[k]}. ${esc(opt)}`).join(' &nbsp;&nbsp;&nbsp; ')}</div></div>`;
+        });
+      }
+
+      html += `<div class="pb"></div><h2>ĐÁP ÁN & GIẢI THÍCH CHI TIẾT</h2>`;
+      if (fillEx.length) {
+        html += `<h3>Đáp án Phần A (Điền từ)</h3><p>${fillEx.map((f, i) => `<b>${i + 1}.</b> ${esc(f.ans)} ${esc(f.ipa)} (${esc(f.vi)})`).join(' &nbsp;·&nbsp; ')}</p>`;
+      }
+      if (combinedEx.length) {
+        html += `<h3>Đáp án Phần B (Trắc nghiệm)</h3><table><thead><tr><th style="width:10%">Câu</th><th style="width:15%">Đáp án</th><th>Giải thích</th></tr></thead><tbody>`;
+        combinedEx.forEach((ex, i) => {
+          html += `<tr><td><b>Câu ${i + 1}</b></td><td><b>${letters[ex.a]}</b> (${esc(ex.o[ex.a])})</td><td>${esc(ex.tip || '')}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+      }
     }
 
     const fname = `EngPlay-${book.id}${selected.length === 1 ? '-' + selected[0].unit.replace(/\s+/g, '') : '-TronBo'}`;

@@ -98,9 +98,13 @@ window.EP = window.EP || {};
         </div>
 
         ${units.length > 1 ? `
-        <div class="unit-pills" role="navigation" aria-label="Chọn Unit">
-          <button class="unit-pill ${unitIdx === -1 ? 'on' : ''}" data-u="-1">Tất cả (${units.length})</button>
-          ${units.map((u, i) => `<button class="unit-pill ${unitIdx === i ? 'on' : ''}" data-u="${i}" title="${esc(u.title)}">${esc(u.unit)}</button>`).join('')}
+        <div class="unit-nav">
+          <button class="icon-btn u-prev" title="Unit trước" aria-label="Unit trước" ${unitIdx <= -1 ? 'disabled' : ''}>‹</button>
+          <select class="unit-select" aria-label="Chọn Unit">
+            <option value="-1" ${unitIdx === -1 ? 'selected' : ''}>Tất cả (${units.length} Units)</option>
+            ${units.map((u, i) => `<option value="${i}" ${unitIdx === i ? 'selected' : ''}>${esc(u.unit)} — ${esc(u.title)}</option>`).join('')}
+          </select>
+          <button class="icon-btn u-next" title="Unit tiếp theo" aria-label="Unit tiếp theo" ${unitIdx >= units.length - 1 ? 'disabled' : ''}>›</button>
         </div>` : ''}
 
         <div class="seg-tabs" role="tablist">
@@ -113,9 +117,12 @@ window.EP = window.EP || {};
         EP.exportBookWord(b, unitIdx);
         EP.toast('Đang tải file Word (.doc) gồm Từ vựng, Ngữ pháp, Ngữ âm & Phiếu bài tập!', 'ok');
       };
-      $$('.unit-pill', view).forEach(btn => btn.onclick = () => {
-        EP.sfx.click(); unitIdx = +btn.dataset.u; draw();
-      });
+      const uSel = $('.unit-select', view);
+      if (uSel) {
+        uSel.onchange = e => { EP.sfx.click(); unitIdx = +e.target.value; draw(); };
+        $('.u-prev', view).onclick = () => { if (unitIdx > -1) { EP.sfx.click(); unitIdx--; draw(); } };
+        $('.u-next', view).onclick = () => { if (unitIdx < units.length - 1) { EP.sfx.click(); unitIdx++; draw(); } };
+      }
       $$('.seg-tab', view).forEach(btn => btn.onclick = () => {
         EP.sfx.click(); tab = btn.dataset.tab; draw();
       });
@@ -329,18 +336,46 @@ window.EP = window.EP || {};
         };
       }).filter(Boolean);
 
+      // Tự động sinh thêm Bài tập Điền từ vào chỗ trống (Fill-in-the-blank) từ câu ví dụ của Unit
+      const fillQs = shuffle(pool).filter(v => {
+        const re = new RegExp('\\b' + v.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        return v.ex && re.test(v.ex);
+      }).slice(0, 6).map(v => {
+        const re = new RegExp('\\b' + v.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        return {
+          v,
+          masked: v.ex.replace(re, '________'),
+          hint: v.en[0] + '_'.repeat(Math.max(2, v.en.length - 1))
+        };
+      });
+
       const all = [...vocabEx, ...grammarEx];
       let answered = 0, score = 0;
       const total = all.length;
 
       body.innerHTML = `
         <div class="bk-bar">
-          <p class="muted sm">Gồm <b>${vocabEx.length} câu Từ vựng</b> + <b>${grammarEx.length} câu Ngữ pháp & Ngữ âm</b>.</p>
+          <p class="muted sm">Gồm <b>${vocabEx.length} câu Từ vựng</b> + <b>${fillQs.length} câu Điền từ</b> + <b>${grammarEx.length} câu Ngữ pháp & Ngữ âm</b>.</p>
           <div style="display:flex;gap:8px;align-items:center">
             <span class="hud-chip ex-score">0 / ${total} đúng</span>
             <button class="btn ghost sm dl-ex">${EP.icon('download', 15)} Tải phiếu Word</button>
           </div>
         </div>
+
+        ${fillQs.length ? `
+        <div class="sec-head" style="margin-top:8px"><h3>Phần 1 · Điền từ vựng vào chỗ trống (${fillQs.length} câu)</h3></div>
+        <div class="fill-list">${fillQs.map((fq, idx) => `
+          <article class="study-card fill-card" data-fi="${idx}">
+            <div class="sc-num">Điền từ ${idx + 1}/${fillQs.length} · Gợi ý nghĩa: ${esc(fq.v.vi)}</div>
+            <p class="sc-q">${esc(fq.masked)}</p>
+            <div class="fill-row">
+              <input class="input fill-in" placeholder="Gõ từ tiếng Anh (${esc(fq.hint)})..." autocomplete="off" spellcheck="false">
+              <button class="btn primary sm fill-chk">Kiểm tra</button>
+            </div>
+            <div class="fill-fb"></div>
+          </article>`).join('')}</div>` : ''}
+
+        <div class="sec-head"><h3>Phần 2 · Trắc nghiệm Từ vựng, Ngữ pháp & Ngữ âm (${total} câu)</h3></div>
         <div class="ex-list">${all.map((ex, idx) => `
           <article class="study-card ex-card" data-idx="${idx}">
             <div class="sc-num">Câu ${idx + 1}/${total} · ${esc(ex.tag)}</div>
@@ -353,6 +388,26 @@ window.EP = window.EP || {};
         <div class="ex-done hidden"></div>`;
 
       $('.dl-ex', body).onclick = () => { EP.sfx.click(); EP.exportBookWord(b, unitIdx); EP.toast('Đang tải file Word phiếu bài tập + đáp án!', 'ok'); };
+
+      // Chấm điểm phần Điền từ vào chỗ trống
+      $$('.fill-card', body).forEach(card => {
+        const fq = fillQs[+card.dataset.fi];
+        const inp = $('.fill-in', card), chk = $('.fill-chk', card), fb = $('.fill-fb', card);
+        const verify = () => {
+          const val = inp.value.trim().toLowerCase();
+          if (!val) return;
+          inp.disabled = true; chk.disabled = true;
+          if (val === fq.v.en.toLowerCase()) {
+            EP.sfx.correct(); EP.state.xp += 5; EP.save();
+            fb.innerHTML = `<div class="tip ok">Chính xác! <b>${esc(fq.v.en)}</b> ${esc(fq.v.ipa || '')} = ${esc(fq.v.vi)}.</div>`;
+          } else {
+            EP.sfx.wrong();
+            fb.innerHTML = `<div class="tip no">Đáp án đúng: <b>${esc(fq.v.en)}</b> ${esc(fq.v.ipa || '')} (${esc(fq.v.vi)}). Câu đầy đủ: "${esc(fq.v.ex)}"</div>`;
+          }
+        };
+        chk.onclick = verify;
+        inp.onkeydown = e => { if (e.key === 'Enter') verify(); };
+      });
 
       $$('.ex-card', body).forEach(card => {
         const ex = all[+card.dataset.idx];
