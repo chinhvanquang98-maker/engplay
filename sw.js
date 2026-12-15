@@ -1,4 +1,4 @@
-const CACHE = 'engplay-v2.2.0';
+const CACHE = 'engplay-v2.3.0';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const ASSETS = [
   './js/data-exam.js',
   './js/data-books-gs15.js',
   './js/data-books-gs69.js',
+  './js/data-dest-b1.js',
+  './js/data-dest-b2.js',
   './js/data-books-dest.js',
   './js/core.js',
   './js/games-vocab.js',
