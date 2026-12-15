@@ -742,6 +742,11 @@ body.in-game #view { padding-top: 14px; padding-bottom: 24px; }
 .sc-outline { margin: 8px 0 12px; padding-left: 20px; font-size: 0.88rem; color: var(--muted); }
 .write-area { resize: vertical; font-family: inherit; line-height: 1.5; }
 .unit-pills { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.unit-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.unit-select { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--border); font-weight: 600; font-size: 0.9rem; outline: none; }
+.unit-select:focus { border-color: var(--primary); }
+.fill-row { display: flex; gap: 8px; margin-top: 8px; }
+.fill-row .input { flex: 1; padding: 9px 12px; }
 .unit-pills::-webkit-scrollbar { display: none; }
 .unit-pill { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--surface); border: 1px solid var(--border); color: var(--muted); transition: all 0.15s; }
 .unit-pill.on { background: var(--primary); color: #fff; border-color: var(--primary); }
