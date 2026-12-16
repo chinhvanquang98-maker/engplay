@@ -188,15 +188,19 @@ EP.verifyCode = function (code) {
 EP.activate = function (code) {
   const plan = EP.verifyCode(code);
   if (!plan) return { ok: false, msg: 'Mã kích hoạt không hợp lệ. Vui lòng kiểm tra lại.' };
+  const norm = EP.normalizeCode(code);
   const now = Date.now();
   const L = EP.state.license;
+  if (L && L.code === norm) return { ok: true, plan, bonus: 0, already: true };
   // cộng dồn thời hạn nếu đang còn hạn
   let base = now;
   if (L && L.expires && L.expires > now && L.plan !== 'T') base = L.expires;
-  EP.state.license = { code: EP.normalizeCode(code), plan: plan.id, activated: now, expires: plan.days ? base + plan.days * 86400000 : 0 };
+  const bonus = EP.CONFIG.VIP_BONUS_COINS || 500;
+  EP.state.coins = (EP.state.coins || 0) + bonus;
+  EP.state.license = { code: norm, plan: plan.id, activated: now, expires: plan.days ? base + plan.days * 86400000 : 0 };
   EP.save();
   EP.checkAchievements();
-  return { ok: true, plan };
+  return { ok: true, plan, bonus };
 };
 EP.startTrial = function () {
   if (EP.state.trialUsed) return false;

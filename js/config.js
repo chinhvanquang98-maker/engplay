@@ -7,7 +7,8 @@ window.EP = window.EP || {};
 EP.CONFIG = {
   APP_NAME: 'EngPlay',
   TAGLINE: 'Chơi mà học – Giỏi tiếng Anh mỗi ngày',
-  VERSION: '1.0.0',
+  SITE_URL: 'https://engplay.id.vn',
+  VERSION: '2.5.0',
 
   /* ---------- Bảng giá (VNĐ) ---------- */
   PLANS: [
@@ -46,6 +47,14 @@ EP.CONFIG = {
      ⚠️ ĐỔI chuỗi này thành chuỗi ngẫu nhiên của riêng bạn, và dùng CÙNG chuỗi
      trong tools/keygen.html. Đừng chia sẻ cho ai.                           */
   LICENSE_SECRET: 'EngPlay-Agribank-2026-VN-9842',
+
+  /* ---------- Xác minh chuyển khoản tự động (tuỳ chọn) ----------
+     Nếu gắn webhook SePay / Casso / Google Apps Script, dán URL vào đây.
+     API nhận ?order=EPxxxxxx&plan=M|L&amount=20000 và trả JSON { paid: true, code: "XXXX-XXXX-XXXX" }. */
+  AUTO_VERIFY_URL: '',
+
+  /* ---------- Quà tặng khi nâng cấp Premium ---------- */
+  VIP_BONUS_COINS: 500,
 
   /* ---------- Giới hạn bản miễn phí ---------- */
   FREE_DAILY_PLAYS: 0   // 0 = không giới hạn lượt chơi (chỉ khoá nội dung Premium)

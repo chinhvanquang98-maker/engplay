@@ -403,11 +403,11 @@
     let plan = C.PLANS.find(p => p.best) || C.PLANS[0];
     const benefits = [
       ['gamepad', `Toàn bộ ${EP.GAMES.length} trò chơi`, 'Đánh vần, Xếp câu, Ngữ pháp, Mưa từ vựng, Tìm chữ, Thi thử…'],
-      ['book', `${EP.TOPICS.length} chủ đề · ${EP.ALL_WORDS.length}+ từ`, 'Từ cơ bản đến C1–C2, Cambridge, IELTS, TOEIC'],
+      ['book', `Trọn bộ ${(EP.BOOKS || []).length} giáo trình`, 'Global Success 1–9 đủ Unit + Review & Destination B1 (42 Units), B2 (28 Units), C1–C2'],
+      ['download', 'Tải file Word (.doc) không giới hạn', 'Xuất bảng từ vựng IPA, ngữ pháp, ngữ âm & phiếu bài tập có đáp án chuẩn in A4'],
       ['mic', 'Luyện phát âm bằng giọng nói', 'Nhận diện giọng nói và chấm điểm từng từ'],
-      ['exam', 'Thi thử Cambridge & IELTS', 'Đề tổng hợp có giới hạn thời gian, ước tính trình độ'],
-      ['refresh', 'Ôn tập thông minh', 'Tự động gom những từ bạn hay sai để ôn lại'],
-      ['offline', 'Học không cần mạng', 'Cài lên máy và học mọi lúc mọi nơi']
+      ['coin', `Tặng ngay +${C.VIP_BONUS_COINS || 500} xu VIP`, 'Mở khoá huy hiệu Thành viên VIP và toàn bộ chủ đề nâng cao'],
+      ['offline', 'Học không cần mạng · Không quảng cáo', 'Cài lên máy và học mọi lúc mọi nơi']
     ];
     view.innerHTML = `<div class="prem-hero"><div class="up-crown">${EP.icon('crown', 34)}</div><h2>${esc(C.APP_NAME)} Premium</h2><p>Mở khoá toàn bộ trò chơi, chủ đề và bộ đề luyện thi.</p>
         ${EP.isPremium() ? `<div class="vip-tag big">Bạn đang dùng: ${esc(EP.licenseLabel())}</div>` : ''}</div>
@@ -427,7 +427,8 @@
             <div class="pi-row"><span>Nội dung</span><b class="memo"></b><button class="copy memo-copy">Sao chép</button></div>
           </div>
         </div>
-        <ol class="steps"><li>Chuyển khoản đúng <b>số tiền</b> và <b>nội dung</b> ở trên</li><li>Gửi ảnh chụp giao dịch qua Zalo/Facebook</li><li>Nhận <b>mã kích hoạt</b> trong vài phút và nhập bên dưới</li></ol>
+        <ol class="steps"><li>Quét mã VietQR hoặc chuyển khoản đúng <b>số tiền</b> và <b>nội dung</b> ở trên</li><li>Bấm nút <b>"Tôi đã chuyển khoản"</b> bên dưới để xác nhận đơn hàng</li><li>Nhận <b>link kích hoạt 1 chạm</b> (hoặc mã 12 ký tự) và mở khoá toàn bộ ưu đãi VIP ngay lập tức</li></ol>
+        <button class="btn primary block mt paid-btn">${EP.icon('check', 17)} Tôi đã chuyển khoản — Xác nhận nhận ưu đãi</button>
         <div class="row-btns">${EP.hasContact('ZALO') ? `<a class="btn ghost" href="${esc(C.CONTACT.ZALO)}" target="_blank" rel="noopener">Gửi qua Zalo</a>` : ''}${EP.hasContact('FACEBOOK') ? `<a class="btn ghost" href="${esc(C.CONTACT.FACEBOOK)}" target="_blank" rel="noopener">Messenger</a>` : ''}</div>
         <a class="btn primary block mt card-link hidden" target="_blank" rel="noopener">🌍 Thanh toán bằng thẻ quốc tế</a>
       </section>
@@ -452,6 +453,40 @@
     $('.qr', view).onerror = function () { this.replaceWith(h('<div class="qr qr-off">📶<small>Cần mạng để hiện mã QR</small></div>')); };
     $$('.plan', view).forEach(b => b.onclick = () => { plan = C.PLANS.find(p => p.id === b.dataset.p); EP.sfx.click(); upd(); });
     $$('.copy', view).forEach(b => b.onclick = () => { const v = b.dataset.c; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => EP.toast('📋 Đã sao chép: ' + esc(v))).catch(() => EP.toast(esc(v))); });
+    $('.paid-btn', view).onclick = async () => {
+      const memo = `${s.orderId} ${plan.id}`;
+      // Nếu chủ shop đã gắn cổng xác minh giao dịch tự động (SePay / Casso / Apps Script)
+      if (C.AUTO_VERIFY_URL) {
+        const btn = $('.paid-btn', view);
+        btn.disabled = true; btn.textContent = 'Đang kiểm tra giao dịch ngân hàng...';
+        try {
+          const url = `${C.AUTO_VERIFY_URL}${C.AUTO_VERIFY_URL.includes('?') ? '&' : '?'}order=${encodeURIComponent(s.orderId)}&plan=${encodeURIComponent(plan.id)}&amount=${plan.price}`;
+          const res = await fetch(url).then(r => r.json());
+          if (res && res.paid && res.code) {
+            const act = EP.activate(res.code);
+            if (act.ok) { showVipSuccess(act); updateTopbar(); return; }
+          }
+          EP.toast('Chưa thấy tiền vào tài khoản. Vui lòng đợi 30 giây rồi bấm lại nhé!');
+        } catch (err) {
+          EP.toast('Không kết nối được cổng kiểm tra tự động. Hãy gửi xác nhận thủ công bên dưới.');
+        } finally { btn.disabled = false; btn.innerHTML = `${EP.icon('check', 17)} Tôi đã chuyển khoản — Xác nhận nhận ưu đãi`; }
+      }
+      const msg = `Chào ${C.APP_NAME}, mình vừa chuyển khoản ${vnd(plan.price)} nâng cấp ${plan.name}.\n- Ngân hàng: ${C.BANK.BANK_NAME} (${C.BANK.ACCOUNT_NO})\n- Nội dung CK: ${memo}\nNhờ shop gửi link/mã kích hoạt giúp mình nhé!`;
+      EP.modal(`<div class="upsell">
+        <div class="up-crown">${EP.icon('check', 34)}</div>
+        <h3>Đã ghi nhận yêu cầu thanh toán</h3>
+        <p class="muted sm">Đơn hàng <b>${esc(memo)}</b> · <b>${esc(plan.name)}</b> (${vnd(plan.price)})</p>
+        <textarea class="input mt-s" rows="4" readonly style="font-size:.84rem;text-align:left">${esc(msg)}</textarea>
+        <button class="btn primary block mt-s cp-confirm">Sao chép thông tin xác nhận</button>
+        ${!s.trialUsed && !EP.isPremium() ? '<button class="btn gold block mt-s tr-now">Mở khoá tạm 3 ngày dùng thử ngay trong lúc chờ mã</button>' : ''}
+        <p class="muted xs mt-s">Sau khi nhận link kích hoạt, chỉ cần bấm vào link (hoặc dán mã vào ô bên dưới) là mở khoá toàn bộ ưu đãi + tặng ngay ${C.VIP_BONUS_COINS || 500} xu VIP.</p>
+      </div>`, {
+        onMount(m, close) {
+          $('.cp-confirm', m).onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(() => EP.toast('Đã sao chép! Hãy gửi cho chủ shop để nhận link kích hoạt ngay.', 'ok')).catch(() => EP.toast('Hãy bôi đen và sao chép nội dung trên.')); };
+          const tn = $('.tr-now', m); if (tn) tn.onclick = () => { close(); startTrial(); };
+        }
+      });
+    };
     const tb = $('.trial-btn', view); if (tb) tb.onclick = startTrial;
     const ci = $('.code-in', view);
     ci.oninput = () => { const n = EP.normalizeCode(ci.value).slice(0, 12); ci.value = n.match(/.{1,4}/g) ? n.match(/.{1,4}/g).join('-') : ''; };
@@ -459,11 +494,26 @@
       e.preventDefault();
       const r = EP.activate(ci.value);
       if (!r.ok) { EP.sfx.wrong(); ci.classList.add('shake'); setTimeout(() => ci.classList.remove('shake'), 400); return EP.toast(r.msg, 'err'); }
-      EP.sfx.level(); EP.confetti(200);
-      EP.modal(`<div class="upsell"><div class="up-crown">${EP.icon('check', 34)}</div><h3>Kích hoạt thành công!</h3><p>Bạn đã là thành viên <b>${esc(r.plan.name)}</b>. Toàn bộ nội dung đã được mở khoá.</p><button class="btn primary block ok-go">Bắt đầu học thôi!</button></div>`, { onMount(m, close) { $('.ok-go', m).onclick = () => { close(); EP.go('#/games'); }; } });
+      showVipSuccess(r);
       updateTopbar();
     };
     upd();
+  }
+
+  function showVipSuccess(r) {
+    EP.sfx.level(); EP.confetti(200);
+    EP.modal(`<div class="upsell">
+      <div class="up-crown">${EP.icon('crown', 34)}</div>
+      <h3>Kích hoạt ${esc(r.plan.name)} thành công!</h3>
+      <p>Toàn bộ ưu đãi VIP đã được mở khoá cho thiết bị của bạn:</p>
+      <ul class="ob-points" style="margin:12px 0">
+        <li><b>14 trò chơi</b> & 27 chủ đề từ vựng đã mở khoá</li>
+        <li><b>12 giáo trình</b> Global Success 1–9 & Destination B1–C2</li>
+        <li><b>Tải file Word (.doc)</b> phiếu bài tập không giới hạn</li>
+        ${r.bonus ? `<li><b>+${r.bonus} xu thưởng</b> chào mừng thành viên VIP</li>` : ''}
+      </ul>
+      <button class="btn primary block ok-go">Vào học ngay</button>
+    </div>`, { onMount(m, close) { $('.ok-go', m).onclick = () => { close(); EP.go('#/learn'); }; } });
   }
 
   /* =========================================================
@@ -651,6 +701,18 @@
     $('#tb-coins').onclick = () => EP.toast('Xu nhận được khi đạt sao trong trò chơi');
     $('#tb-level').onclick = () => { const L = EP.levelInfo(); EP.toast(`Cấp ${L.level} – ${L.cur}/${L.need} XP để lên cấp`); };
     render();
+    // Hỗ trợ kích hoạt 1 chạm qua đường link ?activate=XXXX-XXXX-XXXX
+    const actCode = new URLSearchParams(location.search).get('activate');
+    if (actCode) {
+      if (!EP.state.profile) {
+        EP.state.profile = { name: 'Thành viên VIP', avatar: AVATARS[0], level: 2, goal: 60, created: Date.now() };
+      }
+      const res = EP.activate(actCode);
+      try { history.replaceState(null, '', location.pathname + '#/learn'); } catch (e) {}
+      render();
+      if (res.ok) { showVipSuccess(res); updateTopbar(); }
+      else EP.toast(res.msg, 'err');
+    }
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   };
 })();
