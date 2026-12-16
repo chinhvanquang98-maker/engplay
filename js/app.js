@@ -56,8 +56,9 @@
     setTab(r);
     updateTopbar();
     view.scrollTop = 0; window.scrollTo(0, 0);
-    const map = { home: renderHome, games: renderGames, learn: renderLearn, topic: () => renderTopic(view, parts[1]), book: () => EP.renderBookDetail(view, parts[1], upsell), awards: renderAwards, profile: renderProfile, premium: renderPremium, play: () => startFromRoute(parts[1], parts[2]) };
+    const map = { home: renderHome, path: EP.renderRoadmap, rank: EP.renderRank, games: renderGames, learn: renderLearn, topic: () => renderTopic(view, parts[1]), book: () => EP.renderBookDetail(view, parts[1], upsell), awards: renderAwards, profile: renderProfile, premium: renderPremium, play: () => startFromRoute(parts[1], parts[2]) };
     (map[r] || renderHome)(view);
+    if (EP.renderDesktopChrome) EP.renderDesktopChrome(r);
   }
   function setTab(r) {
     const tab = { home: 'home', games: 'games', learn: 'learn', topic: 'learn', book: 'learn', awards: 'awards', profile: 'profile', premium: 'profile' }[r] || 'home';
@@ -682,6 +683,8 @@
       .map(([t, i, l]) => `<a href="#/${t}" data-tab="${t}">${EP.icon(i, 22)}<small>${l}</small></a>`).join('');
     $('#tb-pro').innerHTML = `${EP.icon('crown', 15)} PRO`;
     $('#tb-vip').innerHTML = `${EP.icon('crown', 15)} VIP`;
+    const sic = $('#search-ic'); if (sic) sic.innerHTML = EP.icon('wordsearch', 16);
+    if (EP.initSearch) EP.initSearch();
     // Giảm emoji ở các nhãn giao diện (giữ nguyên emoji minh hoạ từ vựng)
     let dt = 0;
     new MutationObserver(() => { cancelAnimationFrame(dt); dt = requestAnimationFrame(() => EP.deemoji(document.body)); }).observe(document.body, { childList: true, subtree: true });
