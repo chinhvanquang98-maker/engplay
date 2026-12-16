@@ -1,9 +1,10 @@
-const CACHE = 'engplay-v2.5.0';
+const CACHE = 'engplay-v3.0.0';
 const ASSETS = [
   './',
   './index.html',
   './app.html',
   './css/styles.css',
+  './css/pro-layout.css',
   './js/config.js',
   './js/icons.js',
   './js/data.js',
@@ -19,6 +20,7 @@ const ASSETS = [
   './js/games-skill.js',
   './js/word-export.js',
   './js/books-ui.js',
+  './js/pro-features.js',
   './js/app.js',
   './manifest.webmanifest',
   './icons/icon.svg'

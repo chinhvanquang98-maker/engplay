@@ -19,10 +19,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pro-layout.css">
 </head>
 <body>
   <header class="topbar">
     <a href="#/home" class="brand" id="brand"></a>
+    <div class="search-wrap">
+      <span class="search-ic" id="search-ic"></span>
+      <input id="global-search" class="search-in" type="search" placeholder="Tìm từ vựng, Unit, Global Success, Destination..." autocomplete="off" aria-label="Tìm kiếm">
+      <div id="search-drop" class="search-drop hidden"></div>
+    </div>
     <div class="tb-chips">
       <button class="tb-chip" id="tb-streak" title="Chuỗi ngày học"></button>
       <button class="tb-chip" id="tb-coins" title="Xu"></button>
@@ -32,7 +38,11 @@
     </div>
   </header>
 
-  <main id="view" aria-live="polite"></main>
+  <div class="app-shell">
+    <aside id="sidebar" aria-label="Điều hướng máy tính"></aside>
+    <main id="view" aria-live="polite"></main>
+    <aside id="right-rail" aria-label="Tiến độ & Xếp hạng"></aside>
+  </div>
 
   <nav class="tabbar" id="tabbar" aria-label="Điều hướng chính"></nav>
 
@@ -55,6 +65,7 @@
   <script src="js/games-skill.js"></script>
   <script src="js/word-export.js"></script>
   <script src="js/books-ui.js"></script>
+  <script src="js/pro-features.js"></script>
   <script src="js/app.js"></script>
   <script>EP.boot();</script>
 </body>

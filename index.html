@@ -71,10 +71,19 @@
     .ph-emoji { font-size: 3.4rem; line-height: 1.2; margin: 6px 0 2px; }
     .ph-word { font-family: var(--serif); font-size: 1.7rem; font-weight: 600; }
     .ph-opts { display: grid; gap: 8px; margin-top: 12px; }
-    .ph-opt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; font-size: 0.9rem; font-weight: 600; }
-    .ph-opt kbd { font-family: var(--sans); width: 20px; height: 20px; border-radius: 5px; background: #efede6; color: var(--muted); font-size: 0.68rem; display: grid; place-items: center; }
+    .ph-opt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; font-size: 0.9rem; font-weight: 600; width: 100%; text-align: left; cursor: pointer; transition: border-color .14s, background .14s; }
+    .ph-opt:hover:not(:disabled) { border-color: var(--navy); background: #f3f6fb; }
+    .ph-opt kbd { font-family: var(--sans); width: 20px; height: 20px; border-radius: 5px; background: #efede6; color: var(--muted); font-size: 0.68rem; display: grid; place-items: center; flex-shrink: 0; }
     .ph-opt.ok { border-color: var(--ok); background: #e3f4ea; color: var(--ok); }
     .ph-opt.ok kbd { background: var(--ok); color: #fff; }
+    .ph-opt.no { border-color: #c4372d; background: #fbe9e7; color: #c4372d; }
+    .ph-opt.no kbd { background: #c4372d; color: #fff; }
+    .ph-next { margin-top: 10px; width: 100%; padding: 9px; border-radius: 9px; background: var(--navy); color: #fff; font-weight: 600; font-size: 0.84rem; border: none; cursor: pointer; }
+    .cmp-tbl { width: 100%; max-width: 760px; border-collapse: collapse; margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 0.92rem; }
+    .cmp-tbl th, .cmp-tbl td { padding: 13px 16px; border-bottom: 1px solid var(--line); text-align: left; }
+    .cmp-tbl th { background: #efede6; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .cmp-tbl tr:last-child td { border-bottom: none; }
+    .cmp-tbl td:not(:first-child), .cmp-tbl th:not(:first-child) { text-align: center; width: 150px; }
     .ph-foot { display: flex; justify-content: space-between; padding: 12px 4px 2px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 
     /* Dải số liệu */
@@ -219,20 +228,16 @@
         </div>
       </div>
       <div class="stage">
-        <div class="phone" aria-hidden="true">
-          <div class="ph-top"><div class="ph-bar"><i></i></div><span class="ph-chip">4 / 10</span></div>
+        <div class="phone" id="demo-phone" aria-label="Chơi thử tương tác">
+          <div class="ph-top"><div class="ph-bar"><i id="dp-bar"></i></div><span class="ph-chip" id="dp-idx">1 / 3 · Chơi thử</span></div>
           <div class="ph-card">
-            <div class="ph-q">Từ này nghĩa là gì?</div>
-            <div class="ph-emoji">🐘</div>
-            <div class="ph-word">elephant</div>
+            <div class="ph-q" id="dp-q">Chọn nghĩa đúng của từ</div>
+            <div class="ph-emoji" id="dp-em">🐘</div>
+            <div class="ph-word" id="dp-w">elephant</div>
           </div>
-          <div class="ph-opts">
-            <div class="ph-opt"><kbd>1</kbd>con hươu cao cổ</div>
-            <div class="ph-opt ok"><kbd>2</kbd>con voi</div>
-            <div class="ph-opt"><kbd>3</kbd>con sư tử</div>
-            <div class="ph-opt"><kbd>4</kbd>con ngựa vằn</div>
-          </div>
-          <div class="ph-foot"><span>Đoán nghĩa · Động vật</span><span>Điểm 30</span></div>
+          <div class="ph-opts" id="dp-opts"></div>
+          <button class="ph-next" id="dp-next" style="display:none">Câu thử tiếp theo →</button>
+          <div class="ph-foot"><span id="dp-tag">Bấm chọn để thử ngay</span><span id="dp-sc">Điểm: 0</span></div>
         </div>
       </div>
     </div>
@@ -320,6 +325,17 @@
         <p>Thanh toán một lần bằng chuyển khoản VietQR. Không tự động gia hạn, không phí ẩn.</p>
       </div>
       <div class="plans" id="plans"></div>
+      <table class="cmp-tbl" aria-label="So sánh gói Miễn phí và Premium">
+        <thead><tr><th>Tính năng</th><th>Miễn phí</th><th>Premium VIP</th></tr></thead>
+        <tbody>
+          <tr><td>6 trò chơi nền tảng & Flashcard 3D</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Toàn bộ 14 trò chơi (Phát âm AI, Thi thử IELTS, Mưa từ…)</td><td>—</td><td>✓</td></tr>
+          <tr><td>Global Success lớp 1–9 (đủ từng Unit + Review)</td><td>Lớp 1 & 3</td><td>Đủ 9 lớp</td></tr>
+          <tr><td>Destination B1 (42 Units), B2 (28 Units), C1–C2</td><td>B1</td><td>Trọn bộ</td></tr>
+          <tr><td>Tải file Word (.doc) bảng từ vựng + phiếu bài tập & đáp án</td><td>Cơ bản</td><td>Không giới hạn</td></tr>
+          <tr><td>Thưởng +500 xu VIP & mở khoá toàn bộ 27 chủ đề</td><td>—</td><td>✓</td></tr>
+        </tbody>
+      </table>
       <div class="free-note" id="freeNote"></div>
     </div>
   </section>
@@ -364,6 +380,32 @@
   <script src="js/data-books-dest.js"></script>
   <script>
     const C = EP.CONFIG, $ = id => document.getElementById(id);
+    // Mini-game chơi thử trực tiếp ngay trên Hero trang bán hàng
+    const DEMO = [
+      { q: 'Từ vựng cơ bản · A1', em: '🐘', w: 'elephant', o: ['con hươu cao cổ', 'con voi', 'con sư tử', 'con ngựa vằn'], a: 1, tag: 'Global Success · Động vật' },
+      { q: 'Destination B1 · Phrasal Verb', em: '🎯', w: 'take up', o: ['từ bỏ thói quen', 'bắt đầu sở thích mới', 'trì hoãn công việc', 'vặn nhỏ âm lượng'], a: 1, tag: 'Destination B1 · Unit 3' },
+      { q: 'IELTS C1–C2 · Academic', em: '🌐', w: 'ubiquitous', o: ['hiếm gặp, cổ xưa', 'có mặt ở khắp nơi', 'dễ vỡ, mong manh', 'mơ hồ, không rõ'], a: 1, tag: 'Destination C1–C2 · IELTS 8.0' }
+    ];
+    let di = 0, dsc = 0;
+    function renderDemo() {
+      const d = DEMO[di];
+      $('dp-bar').style.width = ((di + 1) / DEMO.length * 100) + '%';
+      $('dp-idx').textContent = `${di + 1} / ${DEMO.length} · Chơi thử`;
+      $('dp-q').textContent = d.q; $('dp-em').textContent = d.em; $('dp-w').textContent = d.w;
+      $('dp-tag').textContent = d.tag; $('dp-next').style.display = 'none';
+      $('dp-opts').innerHTML = d.o.map((t, k) => `<button class="ph-opt" data-k="${k}"><kbd>${k + 1}</kbd>${t}</button>`).join('');
+      $('dp-opts').querySelectorAll('.ph-opt').forEach(btn => btn.onclick = () => {
+        const k = +btn.dataset.k;
+        $('dp-opts').querySelectorAll('.ph-opt').forEach(x => x.disabled = true);
+        if (k === d.a) { btn.classList.add('ok'); dsc += 10; $('dp-sc').textContent = 'Điểm: ' + dsc; }
+        else { btn.classList.add('no'); $('dp-opts').querySelector(`[data-k="${d.a}"]`).classList.add('ok'); }
+        if (window.speechSynthesis) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.w); u.lang = 'en-US'; speechSynthesis.speak(u); } catch (e) {} }
+        $('dp-next').textContent = di < DEMO.length - 1 ? 'Câu thử tiếp theo →' : 'Chơi đầy đủ trong ứng dụng →';
+        $('dp-next').style.display = 'block';
+      });
+    }
+    $('dp-next').onclick = () => { if (di < DEMO.length - 1) { di++; renderDemo(); } else location.href = 'app.html'; };
+    renderDemo();
     $('logo').innerHTML = EP.logoMark(30) + '<span>' + C.APP_NAME + '</span>';
     $('f1').innerHTML = EP.icon('check', 16) + 'Không cần đăng ký';
     $('f2').innerHTML = EP.icon('check', 16) + 'Chạy trên điện thoại và máy tính';
