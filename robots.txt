@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chinhvanquang98-maker.github.io/engplay/sitemap.xml
