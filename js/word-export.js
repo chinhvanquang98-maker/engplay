@@ -63,8 +63,29 @@ ${bodyHtml}
     selected.forEach(u => {
       html += `<h2>${esc(u.unit)} — ${esc(u.title)}</h2>`;
 
-      // 1. Bảng từ vựng
-      if (u.vocab && u.vocab.length) {
+      // 1. Bảng từ vựng (chia đúng 5 mục chuẩn sách nếu là Destination)
+      if (book.group === 'dest' && EP.classifyDestUnit) {
+        const cls = EP.classifyDestUnit(u);
+        const renderVocabTbl = (heading, arr) => {
+          if (!arr || !arr.length) return '';
+          let t = `<h3>${esc(heading)} (${arr.length})</h3>
+          <table><thead><tr><th style="width:19%">Từ / Cụm từ</th><th style="width:15%">Phiên âm</th><th style="width:22%">Nghĩa tiếng Việt</th><th style="width:19%">Ghi chú</th><th>Ví dụ minh hoạ</th></tr></thead><tbody>`;
+          arr.forEach(v => {
+            t += `<tr><td><b>${esc(v.en)}</b>${v.pos ? ` <i>(${esc(v.pos)})</i>` : ''}</td><td>${esc(v.ipa)}</td><td>${esc(v.vi)}</td><td>${esc(v.usage || '')}</td><td>${esc(v.ex)}</td></tr>`;
+          });
+          return t + `</tbody></table>`;
+        };
+        html += renderVocabTbl('I.1. Topic Vocabulary (Từ vựng theo chủ đề)', cls.topic);
+        html += renderVocabTbl('I.2. Phrasal Verbs (Cụm động từ)', cls.pv);
+        html += renderVocabTbl('I.3. Phrases, Patterns & Collocations', cls.ppc);
+        html += renderVocabTbl('I.4. Idioms (Thành ngữ)', cls.idiom);
+        if (cls.wf && cls.wf.length) {
+          html += `<h3>I.5. Word Formation (Cấu tạo từ — ${cls.wf.length} họ từ)</h3>
+          <table><thead><tr><th style="width:25%">Từ gốc</th><th>Các dạng từ phái sinh</th></tr></thead><tbody>` +
+          cls.wf.map(w => `<tr><td><b>${esc(w.root.toUpperCase())}</b></td><td>${esc(w.forms)}</td></tr>`).join('') +
+          `</tbody></table>`;
+        }
+      } else if (u.vocab && u.vocab.length) {
         const hasUsage = u.vocab.some(v => v.usage);
         html += `<h3>I. Từ vựng trọng tâm (${u.vocab.length} từ)</h3>
         <table><thead><tr><th style="width:18%">Từ / Cụm từ</th><th style="width:16%">Phiên âm</th><th style="width:22%">Nghĩa tiếng Việt</th>${hasUsage ? '<th style="width:20%">Giải thích & Cách dùng</th>' : ''}<th>Ví dụ minh hoạ</th></tr></thead><tbody>`;
@@ -104,6 +125,50 @@ ${bodyHtml}
       }
     });
 
+    // Xuất phiếu bài tập chuẩn sách Destination (A–F) nếu là bộ Destination
+    if (book.group === 'dest' && EP.buildDestExercises) {
+      const exSet = EP.buildDestExercises(selected, units);
+      const letters = ['A', 'B', 'C', 'D'];
+      let secN = 0;
+      const nextL = () => String.fromCharCode(65 + secN++);
+      let exHtml = '', keyHtml = '';
+
+      const addGap = (title, items, isWf) => {
+        if (!items || !items.length) return;
+        const L = nextL();
+        const bank = !isWf ? [...items].map(x => x.v.en).sort((a, c) => a.localeCompare(c)) : [];
+        exHtml += `<h3>Exercise ${L}. ${esc(title)} (${items.length} câu)</h3>`;
+        if (bank.length) exHtml += `<div class="box"><b>Word Bank:</b> ${bank.map(w => esc(w)).join(' &nbsp;·&nbsp; ')}</div>`;
+        items.forEach((it, i) => {
+          exHtml += `<div class="q"><b>${L}.${i + 1}.</b> ${esc(isWf ? it.prompt : it.masked)} <i>(${esc(isWf ? it.root : it.v.vi)})</i></div>`;
+        });
+        keyHtml += `<h3>Đáp án Exercise ${L}</h3><p>${items.map((it, i) => `<b>${i + 1}.</b> ${esc(isWf ? `${it.root} → ${it.allForms}` : `${it.answer} (${it.v.vi})`)}`).join(' &nbsp;·&nbsp; ')}</p>`;
+      };
+      const addMcq = (title, items) => {
+        if (!items || !items.length) return;
+        const L = nextL();
+        exHtml += `<h3>Exercise ${L}. ${esc(title)} (${items.length} câu)</h3>`;
+        items.forEach((ex, i) => {
+          exHtml += `<div class="q"><b>${L}.${i + 1}.</b> ${esc(ex.q)}<div class="opts">${ex.o.map((opt, k) => `${letters[k]}. ${esc(opt)}`).join(' &nbsp;&nbsp;&nbsp; ')}</div></div>`;
+        });
+        keyHtml += `<h3>Đáp án Exercise ${L}</h3><table><thead><tr><th style="width:10%">Câu</th><th style="width:20%">Đáp án</th><th>Giải thích</th></tr></thead><tbody>` +
+          items.map((ex, i) => `<tr><td><b>${L}.${i + 1}</b></td><td><b>${letters[ex.a]}</b> (${esc(ex.o[ex.a])})</td><td>${esc(ex.tip || '')}</td></tr>`).join('') +
+          `</tbody></table>`;
+      };
+
+      addGap('Topic Vocabulary — Complete using the words in the box', exSet.partA, false);
+      if (exSet.partB.length >= 4) addGap('Phrasal Verbs — Complete using the correct form', exSet.partB, false);
+      else addMcq('Phrasal Verbs — Circle the correct phrasal verb', exSet.partB_mcq);
+      addMcq('Phrases, Patterns & Collocations — Circle the correct answer', exSet.partC);
+      if (exSet.partD.length >= 3) addGap('Idioms — Complete using the correct idiom', exSet.partD, false);
+      else addMcq('Idioms — Choose the correct idiom', exSet.partD_mcq);
+      addGap('Word Formation — Use the word given in CAPITALS', exSet.partE, true);
+      addMcq('Grammar & Exam Practice — Choose the correct answer', exSet.partF);
+
+      if (exHtml) {
+        html += `<div class="pb"></div><h2>PHIẾU BÀI TẬP CHUẨN SÁCH ${esc(book.title.toUpperCase())}</h2>${exHtml}<div class="pb"></div><h2>ĐÁP ÁN & GIẢI THÍCH CHI TIẾT</h2>${keyHtml}`;
+      }
+    } else {
     // Tự sinh thêm bài tập từ vựng (điền nghĩa / chọn từ đúng) để phiếu bài tập phong phú
     const allVocab = selected.flatMap(u => u.vocab || []);
     const vocabEx = allVocab.slice(0, 12).map((v, idx) => {
@@ -156,6 +221,7 @@ ${bodyHtml}
         });
         html += `</tbody></table>`;
       }
+    }
     }
 
     const fname = `EngPlay-${book.id}${selected.length === 1 ? '-' + selected[0].unit.replace(/\s+/g, '') : '-TronBo'}`;

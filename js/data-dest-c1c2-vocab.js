@@ -1134,3 +1134,149 @@ EP.addBookVocab('dest_c1c2', {
     ['variety is the spice of life','/spaɪs əv laɪf/','idiom','sự đa dạng làm cuộc sống thêm thú vị','Mix games, reading, and speaking — variety is the spice of life!','Idiom.']
   ]
 });
+
+/* Bổ sung đầy đủ mục Phrases, Patterns & Collocations cho 13 Vocabulary Units (C1 & C2) */
+EP.addBookVocab('dest_c1c2', {
+  'Unit 2': [
+    ['take into account','/teɪk ˈɪntuː əˈkaʊnt/','phr','tính đến, cân nhắc tới','Take cultural context into account when translating.','Phrases, Patterns & Collocations · account.'],
+    ['on account of','/ɒn əˈkaʊnt əv/','phr','bởi vì, do','The lecture was moved online on account of rain.','Phrases, Patterns & Collocations.'],
+    ['associate sth with','/əˈsəʊsieɪt/','phr','liên tưởng cái gì với','People associate autumn with clear skies.','Phrases, Patterns & Collocations.'],
+    ['hang in the balance','/hæŋ ɪn ðə ˈbæləns/','phr','ở thế bấp bênh chưa ngã ngũ','The scholarship decision still hangs in the balance.','Phrases, Patterns & Collocations · balance.'],
+    ['beyond belief','/bɪˈjɒnd bɪˈliːf/','phr','khó tin nổi','Her dedication to learning is beyond belief.','Phrases, Patterns & Collocations · belief.'],
+    ['pick sb’s brains','/pɪk wʌnz breɪnz/','phr','hỏi thăm ý kiến chuyên gia','Can I pick your brains about IELTS Writing?','Phrases, Patterns & Collocations · brain.'],
+    ['jump to conclusions','/dʒʌmp tuː kənˈkluːʒnz/','phr','vội vàng kết luận','Don’t jump to conclusions before checking data.','Phrases, Patterns & Collocations · conclusion.'],
+    ['take into consideration','/kənˌsɪdəˈreɪʃn/','phr','xem xét kỹ lưỡng','Examiners take lexical range into consideration.','Phrases, Patterns & Collocations.'],
+    ['beyond a shadow of a doubt','/ˈʃædəʊ əv ə daʊt/','phr','chắc chắn không chút nghi ngờ','Practice works beyond a shadow of a doubt.','Phrases, Patterns & Collocations · doubt.'],
+    ['bear/keep in mind','/beər ɪn maɪnd/','phr','ghi nhớ trong lòng','Keep time limits in mind during mock exams.','Phrases, Patterns & Collocations · mind.'],
+    ['make sense of','/meɪk sens əv/','phr','hiểu ra ý nghĩa của','Charts help readers make sense of complex data.','Phrases, Patterns & Collocations · sense.']
+  ],
+  'Unit 4': [
+    ['have access to','/hæv ˈækses tuː/','phr','có quyền tiếp cận với','Every student now has access to digital libraries.','Phrases, Patterns & Collocations · access.'],
+    ['break the habit','/breɪk ðə ˈhæbɪt/','phr','bỏ thói quen xấu','It takes three weeks to break a bad habit.','Phrases, Patterns & Collocations · break.'],
+    ['change for the better','/tʃeɪndʒ fɔː ðə ˈbetə/','phr','thay đổi theo hướng tốt đẹp hơn','Clean transit changed city life for the better.','Phrases, Patterns & Collocations · change.'],
+    ['turn back the clock','/tɜːn bæk ðə klɒk/','phr','quay ngược thời gian','You can’t turn back the clock on automation.','Phrases, Patterns & Collocations · clock.'],
+    ['date back to','/deɪt bæk tuː/','phr','có niên đại từ thời','This ancient temple dates back to the 11th century.','Phrases, Patterns & Collocations · date.'],
+    ['in high demand','/ɪn haɪ dɪˈmɑːnd/','phr','được săn đón, nhu cầu cao','Skilled AI engineers are in high demand.','Phrases, Patterns & Collocations · demand.'],
+    ['have the energy to','/ˈenədʒi/','phr','có đủ năng lượng để','Good sleep gives you the energy to focus.','Phrases, Patterns & Collocations · energy.'],
+    ['in the form of','/ɪn ðə fɔːm əv/','phr','dưới hình thức là','Feedback came in the form of practical tips.','Phrases, Patterns & Collocations · form.'],
+    ['know the ropes','/nəʊ ðə rəʊps/','phr','nắm rõ quy trình làm việc','Once you know the ropes, the software is effortless.','Phrases, Patterns & Collocations · know.'],
+    ['take the lead','/teɪk ðə liːd/','phr','dẫn đầu, tiên phong','Vietnam is taking the lead in solar adoption.','Phrases, Patterns & Collocations · lead.'],
+    ['a link between','/ə lɪŋk bɪˈtwiːn/','phr','mối liên hệ giữa','Research shows a link between sleep and memory.','Phrases, Patterns & Collocations · link.']
+  ],
+  'Unit 6': [
+    ['be about to V','/biː əˈbaʊt tuː/','phr','sắp sửa làm gì ngay','The keynote speech is about to begin.','Phrases, Patterns & Collocations · about.'],
+    ['come of age','/kʌm əv eɪdʒ/','phr','đến tuổi trưởng thành; chín muồi','Remote collaboration came of age in the 2020s.','Phrases, Patterns & Collocations · age.'],
+    ['in the course of','/ɪn ðə kɔːs əv/','phr','trong suốt quá trình','You’ll master 2,000 words in the course of a year.','Phrases, Patterns & Collocations · course.'],
+    ['call it a day','/kɔːl ɪt ə deɪ/','phr','nghỉ tay kết thúc ngày làm','We’ve finished five units — let’s call it a day!','Phrases, Patterns & Collocations · day.'],
+    ['bring to an end','/brɪŋ tuː ən end/','phr','chấm dứt hoàn toàn','The treaty brought decades of dispute to an end.','Phrases, Patterns & Collocations · end.'],
+    ['at the eleventh hour','/ɪˈlevnθ ˈaʊə/','phr','vào phút chót sát giờ','They fixed the bug at the eleventh hour.','Phrases, Patterns & Collocations · hour.'],
+    ['on the job','/ɒn ðə dʒɒb/','phr','ngay trong lúc làm việc','Interns learn valuable skills on the job.','Phrases, Patterns & Collocations · job.'],
+    ['on the spur of the moment','/ɒn ðə spɜː/','phr','bất chợt ngẫu hứng','Never resign on the spur of the moment.','Phrases, Patterns & Collocations · moment.'],
+    ['at short notice','/æt ʃɔːt ˈnəʊtɪs/','phr','thông báo gấp không báo trước','Thanks for filling in at such short notice!','Phrases, Patterns & Collocations · notice.'],
+    ['make time for','/meɪk taɪm fɔː/','phr','thu xếp thời gian cho','Always make time for family and rest.','Phrases, Patterns & Collocations · time.'],
+    ['work around the clock','/əˈraʊnd ðə klɒk/','phr','làm việc suốt ngày đêm','Engineers worked around the clock before launch.','Phrases, Patterns & Collocations · work.']
+  ],
+  'Unit 8': [
+    ['in the direction of','/ɪn ðə daɪˈrekʃn əv/','phr','theo hướng về phía','Walk in the direction of the old bridge.','Phrases, Patterns & Collocations · direction.'],
+    ['within walking distance','/wɪˈðɪn ˈwɔːkɪŋ ˈdɪstəns/','phr','trong khoảng cách đi bộ được','The hotel is within walking distance of the lake.','Phrases, Patterns & Collocations · distance.'],
+    ['keep your distance','/kiːp jɔː ˈdɪstəns/','phr','giữ khoảng cách an toàn','Keep your distance from heavy lorries on hills.','Phrases, Patterns & Collocations · distance.'],
+    ['get a move on','/ɡet ə muːv ɒn/','phr','nhanh chân lên nào','Get a move on or we’ll miss the boarding gate!','Phrases, Patterns & Collocations · move.'],
+    ['on the move','/ɒn ðə muːv/','phr','liên tục di chuyển','Review flashcards on your phone while on the move.','Phrases, Patterns & Collocations · move.'],
+    ['make a point of','/meɪk ə pɔɪnt əv/','phr','chú trọng luôn làm việc gì','Make a point of arriving 15 minutes early.','Phrases, Patterns & Collocations · point.'],
+    ['raise/lower the speed limit','/spiːd ˈlɪmɪt/','phr','nâng / hạ giới hạn tốc độ','The city lowered the speed limit near schools.','Phrases, Patterns & Collocations · speed.'],
+    ['make way for','/meɪk weɪ fɔː/','phr','nhường đường / nhường chỗ cho','Old warehouses made way for a riverside park.','Phrases, Patterns & Collocations · way.'],
+    ['out of the way','/aʊt əv ðə weɪ/','phr','hẻo lánh; tránh sang một bên','Move your luggage out of the way of the door.','Phrases, Patterns & Collocations · way.']
+  ],
+  'Unit 10': [
+    ['get the wrong end of the stick','/stɪk/','phr','hiểu sai hoàn toàn ý','Sorry, I got the wrong end of the stick!','Phrases, Patterns & Collocations · get.'],
+    ['have a word with','/hæv ə wɜːd wɪð/','phr','nói chuyện riêng ngắn với ai','Can I have a quick word with you after class?','Phrases, Patterns & Collocations · word.'],
+    ['in other words','/ɪn ˈʌðə wɜːdz/','phr','nói cách khác','In other words, consistency beats speed.','Phrases, Patterns & Collocations · word.'],
+    ['word of mouth','/wɜːd əv maʊθ/','phr','truyền miệng','Great apps grow fastest by word of mouth.','Phrases, Patterns & Collocations · word.'],
+    ['speak on behalf of','/ɒn bɪˈhɑːf əv/','phr','phát biểu đại diện cho','She spoke on behalf of the entire research team.','Phrases, Patterns & Collocations · speak.'],
+    ['make a statement','/meɪk ə ˈsteɪtmənt/','phr','đưa ra tuyên bố chính thức','The spokesperson made a brief statement to reporters.','Phrases, Patterns & Collocations · statement.'],
+    ['drop sb a line','/drɒp ə laɪn/','phr','viết vài dòng nhắn cho ai','Drop me a line when you arrive in London!','Phrases, Patterns & Collocations · line.'],
+    ['read between the lines','/riːd bɪˈtwiːn ðə laɪnz/','phr','hiểu ẩn ý sau câu chữ','Read between the lines to spot the writer’s tone.','Phrases, Patterns & Collocations · line.'],
+    ['off the record','/ɒf ðə ˈrekɔːd/','phr','nói riêng không công bố chính thức','He shared his honest view off the record.','Phrases, Patterns & Collocations · record.']
+  ],
+  'Unit 12': [
+    ['by chance','/baɪ tʃɑːns/','phr','tình cờ, ngẫu nhiên','We met completely by chance at the bookshop.','Phrases, Patterns & Collocations · chance.'],
+    ['stand a chance of','/stænd ə tʃɑːns/','phr','có cơ hội đạt được','With 26 units mastered, you stand a great chance of Band 8!','Phrases, Patterns & Collocations · chance.'],
+    ['take a chance on','/teɪk ə tʃɑːns/','phr','đánh liều thử cơ hội với','She took a chance on launching her own studio.','Phrases, Patterns & Collocations · chance.'],
+    ['in the event of','/ɪn ði ɪˈvent əv/','phr','trong trường hợp xảy ra','In the event of a storm, ferries are suspended.','Phrases, Patterns & Collocations · event.'],
+    ['a stroke of luck','/ə strəʊk əv lʌk/','phr','vận may bất ngờ','Finding that rare textbook was a stroke of luck!','Phrases, Patterns & Collocations · luck.'],
+    ['push your luck','/pʊʃ jɔː lʌk/','phr','được voi đòi tiên, thử vận quá đà','You got an extension once — don’t push your luck!','Phrases, Patterns & Collocations · luck.'],
+    ['by nature','/baɪ ˈneɪtʃə/','phr','vốn dĩ theo bản chất','Humans are curious learners by nature.','Phrases, Patterns & Collocations · nature.'],
+    ['second nature to','/ˌsekənd ˈneɪtʃə/','phr','thành phản xạ tự nhiên','Speaking English soon becomes second nature to you.','Phrases, Patterns & Collocations · nature.'],
+    ['at your own risk','/æt jɔːr əʊn rɪsk/','phr','tự chịu rủi ro','Swimmers enter deep water at their own risk.','Phrases, Patterns & Collocations · risk.']
+  ],
+  'Unit 14': [
+    ['in abundance','/ɪn əˈbʌndəns/','phr','dồi dào, rất nhiều','Tropical fruit grows in abundance in the Mekong Delta.','Phrases, Patterns & Collocations · abundance.'],
+    ['a great deal of','/ə ɡreɪt diːl əv/','phr','rất nhiều (+ danh từ không đếm được)','This guide saves a great deal of preparation time.','Phrases, Patterns & Collocations · deal.'],
+    ['at great expense','/æt ɡreɪt ɪkˈspens/','phr','với chi phí rất đắt đỏ','They restored the heritage hall at great expense.','Phrases, Patterns & Collocations · expense.'],
+    ['at the expense of','/æt ði ɪkˈspens əv/','phr','đánh đổi bằng, gây thiệt hại cho','Never chase profit at the expense of quality.','Phrases, Patterns & Collocations · expense.'],
+    ['make a fortune','/meɪk ə ˈfɔːtʃuːn/','phr','kiếm được cả gia tài','She made a fortune from her educational platform.','Phrases, Patterns & Collocations · fortune.'],
+    ['get your money’s worth','/ˈmʌniz wɜːθ/','phr','đáng đồng tiền bát gạo','With 12 full textbooks, you truly get your money’s worth!','Phrases, Patterns & Collocations · money.'],
+    ['pay through the nose','/peɪ θruː ðə nəʊz/','phr','trả giá quá đắt cắt cổ','Don’t pay through the nose for private tutors.','Phrases, Patterns & Collocations · pay.'],
+    ['on a large/small scale','/ɒn ə lɑːdʒ skeɪl/','phr','trên quy mô lớn / nhỏ','Solar farms now generate power on a large scale.','Phrases, Patterns & Collocations · scale.']
+  ],
+  'Unit 16': [
+    ['on the block','/ɒn ðə blɒk/','phr','trong cùng dãy phố; đem bán đấu giá','There’s a lively new bakery on our block.','Phrases, Patterns & Collocations · block.'],
+    ['under construction','/ˈʌndə kənˈstrʌkʃn/','phr','đang trong quá trình xây dựng','The new metro line is currently under construction.','Phrases, Patterns & Collocations · construction.'],
+    ['break ground','/breɪk ɡraʊnd/','phr','khởi công xây dựng','Builders broke ground on the green campus today.','Phrases, Patterns & Collocations · ground.'],
+    ['make yourself at home','/æt həʊm/','phr','tự nhiên như ở nhà','Sit back and make yourself at home!','Phrases, Patterns & Collocations · home.'],
+    ['in the long term','/ɪn ðə lɒŋ tɜːm/','phr','về dài hạn','Quality insulation pays off in the long term.','Phrases, Patterns & Collocations · term.'],
+    ['out of shape','/aʊt əv ʃeɪp/','phr','méo mó biến dạng; mất phong độ','Hot water warped the plastic out of shape.','Phrases, Patterns & Collocations · shape.'],
+    ['on the surface','/ɒn ðə ˈsɜːfɪs/','phr','nhìn bề ngoài tưởng như','On the surface it looks simple, yet it’s nuanced.','Phrases, Patterns & Collocations · surface.'],
+    ['put up a wall','/pʊt ʌp ə wɔːl/','phr','dựng tường ngăn; khép lòng','Open dialogue breaks down walls between teams.','Phrases, Patterns & Collocations · wall.']
+  ],
+  'Unit 18': [
+    ['in agony','/ɪn ˈæɡəni/','phr','đau đớn dữ dội','He was in agony after twisting his knee.','Phrases, Patterns & Collocations · agony.'],
+    ['come to terms with','/kʌm tuː tɜːmz wɪð/','phr','chấp nhận vượt qua thực tế khó','It takes time to come to terms with sudden change.','Phrases, Patterns & Collocations · terms.'],
+    ['make a full recovery','/meɪk ə fʊl rɪˈkʌvəri/','phr','hồi phục hoàn toàn','Doctors expect her to make a full recovery.','Phrases, Patterns & Collocations · recovery.'],
+    ['in good/poor health','/ɪn ɡʊd helθ/','phr','sức khoẻ tốt / yếu','Daily walking keeps seniors in good health.','Phrases, Patterns & Collocations · health.'],
+    ['lose your temper','/luːz jɔː ˈtempə/','phr','mất bình tĩnh nổi giận','Stay patient and never lose your temper.','Phrases, Patterns & Collocations · temper.'],
+    ['take offence at','/teɪk əˈfens æt/','phr','phật ý, cảm thấy bị xúc phạm bởi','She didn’t take offence at the constructive critique.','Phrases, Patterns & Collocations · offence.'],
+    ['burst into tears/laughter','/bɜːst ˈɪntuː/','phr','bật khóc / bật cười lớn','The whole class burst into laughter at the pun.','Phrases, Patterns & Collocations · burst.'],
+    ['on the mend','/ɒn ðə mend/','phr','đang bình phục dần','After a week of rest, he is finally on the mend.','Phrases, Patterns & Collocations · mend.']
+  ],
+  'Unit 20': [
+    ['in authority','/ɪn ɔːˈθɒrəti/','phr','nắm chức quyền, có thẩm quyền','People in authority must lead by example.','Phrases, Patterns & Collocations · authority.'],
+    ['take control of','/teɪk kənˈtrəʊl əv/','phr','nắm quyền kiểm soát','Take control of your daily study schedule.','Phrases, Patterns & Collocations · control.'],
+    ['in force','/ɪn fɔːs/','phr','đang có hiệu lực thi hành (luật)','The new traffic regulations are now in force.','Phrases, Patterns & Collocations · force.'],
+    ['by law','/baɪ lɔː/','phr','theo quy định pháp luật','By law, helmets are mandatory on motorbikes.','Phrases, Patterns & Collocations · law.'],
+    ['in power','/ɪn ˈpaʊə/','phr','đang cầm quyền','The coalition remained in power for eight years.','Phrases, Patterns & Collocations · power.'],
+    ['within your rights','/wɪˈðɪn jɔː raɪts/','phr','hoàn toàn trong phạm vi quyền hợp pháp','You are well within your rights to ask for a receipt.','Phrases, Patterns & Collocations · right.'],
+    ['as a rule','/æz ə ruːl/','phr','theo thông lệ thường thấy','As a rule, C1 essays avoid contractions.','Phrases, Patterns & Collocations · rule.'],
+    ['bend the rules','/bend ðə ruːlz/','phr','lách luật, nới lỏng quy định','Examiners never bend the rules on timing.','Phrases, Patterns & Collocations · rule.']
+  ],
+  'Unit 22': [
+    ['up to scratch','/ʌp tuː skrætʃ/','phr','đạt chuẩn yêu cầu','Double-check your essay to make sure it’s up to scratch.','Phrases, Patterns & Collocations · scratch.'],
+    ['second to none','/ˌsekənd tuː nʌn/','phr','tuyệt đỉnh, không thua kém ai','Vietnamese hospitality is second to none.','Phrases, Patterns & Collocations · second.'],
+    ['stand the test of time','/test əv taɪm/','phr','bền vững vượt thử thách thời gian','Classic novels stand the test of time.','Phrases, Patterns & Collocations · test.'],
+    ['at its best','/æt ɪts best/','phr','ở trạng thái tuyệt vời nhất','Hanoi is at its best in crisp October weather.','Phrases, Patterns & Collocations · best.'],
+    ['make the most of','/meɪk ðə məʊst əv/','phr','tận dụng tối đa','Make the most of every interactive quiz!','Phrases, Patterns & Collocations · most.'],
+    ['high/low standard of','/ˈstændəd əv/','phr','tiêu chuẩn cao / thấp về','The school maintains a high standard of English.','Phrases, Patterns & Collocations · standard.'],
+    ['go from bad to worse','/ɡəʊ frɒm bæd tuː wɜːs/','phr','ngày càng tệ hơn','Without maintenance, old roads go from bad to worse.','Phrases, Patterns & Collocations · worse.'],
+    ['take pride in','/teɪk praɪd ɪn/','phr','tự hào về','Artisans take immense pride in their handcraft.','Phrases, Patterns & Collocations · pride.']
+  ],
+  'Unit 24': [
+    ['in common with','/ɪn ˈkɒmən wɪð/','phr','giống như, có điểm chung với','In common with many learners, he loves podcasts.','Phrases, Patterns & Collocations · common.'],
+    ['on behalf of','/ɒn bɪˈhɑːf əv/','phr','thay mặt cho','On behalf of our class, thank you for teaching us!','Phrases, Patterns & Collocations · behalf.'],
+    ['keep in touch with','/kiːp ɪn tʌtʃ wɪð/','phr','giữ liên lạc thường xuyên với','Keep in touch with study partners after graduation.','Phrases, Patterns & Collocations · touch.'],
+    ['bear a resemblance to','/beər ə rɪˈzembləns/','phr','có nét giống với','The sequel bears little resemblance to the book.','Phrases, Patterns & Collocations · resemblance.'],
+    ['have a lot in common','/ˈkɒmən/','phr','có rất nhiều điểm chung','They clicked instantly because they have a lot in common.','Phrases, Patterns & Collocations · common.'],
+    ['reach a compromise','/riːtʃ ə ˈkɒmprəmaɪz/','phr','đạt được thoả hiệp đôi bên','Both sides talked openly and reached a compromise.','Phrases, Patterns & Collocations · compromise.'],
+    ['break off relations','/breɪk ɒf rɪˈleɪʃnz/','phr','cắt đứt quan hệ','Diplomacy seeks to avoid breaking off relations.','Phrases, Patterns & Collocations · relation.'],
+    ['mutual understanding','/ˈmjuːtʃuəl ˌʌndəˈstændɪŋ/','phr','sự thấu hiểu lẫn nhau','Language learning builds mutual understanding.','Phrases, Patterns & Collocations · mutual.']
+  ],
+  'Unit 26': [
+    ['have a penchant for','/hæv ə ˈpɒ̃ʃɒ̃ fɔː/','phr','có sở thích đặc biệt mê thứ gì','She has a penchant for mystery novels.','Phrases, Patterns & Collocations · penchant.'],
+    ['at your leisure','/æt jɔː ˈleʒə/','phr','khi nào bạn rảnh rang thoải mái','Browse the 26 units at your leisure.','Phrases, Patterns & Collocations · leisure.'],
+    ['take pleasure in','/teɪk ˈpleʒər ɪn/','phr','tìm thấy niềm vui trong việc','He takes great pleasure in cooking for friends.','Phrases, Patterns & Collocations · pleasure.'],
+    ['have a preference for','/ˈprefrəns fɔː/','phr','ưa thích hơn cái gì','Do you have a preference for morning or evening study?','Phrases, Patterns & Collocations · preference.'],
+    ['for the sake of','/fɔː ðə seɪk əv/','phr','vì lợi ích của','Rest early for the sake of your focus tomorrow.','Phrases, Patterns & Collocations · sake.'],
+    ['take a fancy to','/teɪk ə ˈfænsi tuː/','phr','bỗng nhiên thích thú','Tourists quickly take a fancy to egg coffee.','Phrases, Patterns & Collocations · fancy.'],
+    ['in the mood for','/ɪn ðə muːd fɔː/','phr','đang có hứng với','I’m in the mood for a brisk walk by the lake.','Phrases, Patterns & Collocations · mood.'],
+    ['to your heart’s content','/tuː jɔː hɑːts kənˈtent/','phr','thoả thích cho đến khi chán thì thôi','Practise speaking to your heart’s content!','Phrases, Patterns & Collocations · content.']
+  ]
+});

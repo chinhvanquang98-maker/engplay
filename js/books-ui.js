@@ -60,6 +60,121 @@ window.EP = window.EP || {};
     }).join('');
   };
 
+  /** Phân loại từ vựng của 1 Unit Destination theo đúng 5 mục trong sách */
+  EP.classifyDestUnit = function (u) {
+    const res = { topic: [], pv: [], ppc: [], idiom: [], wf: [] };
+    (u.vocab || []).forEach(v => {
+      const pos = String(v.pos || '').toLowerCase();
+      const use = String(v.usage || '');
+      if (pos === 'idiom' || /\bidiom\b/i.test(use)) res.idiom.push(v);
+      else if (pos === 'phr.v' || /phrasal verb/i.test(use)) res.pv.push(v);
+      else if (pos === 'phr' || /prepositional phrase|phrases\s*[,&]\s*(patterns|collocations)|word pattern|collocation/i.test(use)) res.ppc.push(v);
+      else res.topic.push(v);
+    });
+    const wfSeen = new Set();
+    (u.grammar || []).forEach(g => {
+      const blob = `${g.formula || ''} · ${g.explain || ''}`;
+      const re = /([a-zA-Z][a-zA-Z-]{1,22})\s*→\s*([a-zA-Z][a-zA-Z/\s,-]{1,60})/g;
+      let m;
+      while ((m = re.exec(blob)) !== null) {
+        const root = m[1].trim();
+        const forms = m[2].split(/[·;.]/)[0].trim();
+        const key = root.toLowerCase();
+        if (!wfSeen.has(key) && forms && !/^(s|v|v2|v3|n|adj|adv|to v|v-ing)$/i.test(root)) {
+          wfSeen.add(key);
+          res.wf.push({ root, forms });
+        }
+      }
+    });
+    return res;
+  };
+
+  /** Tách phần lõi từ/cụm từ để tìm và che chỗ trống trong câu ví dụ */
+  function maskInSentence(v) {
+    if (!v || !v.ex) return null;
+    const clean = String(v.en || '')
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\b(sb|sth|sb’s|one’s|your|his|her)\b/gi, '')
+      .replace(/\s+/g, ' ').trim();
+    const candidates = [v.en, clean].filter(s => s && s.length >= 2);
+    for (const c of candidates) {
+      const escRe = c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`\\b${escRe}(?:s|es|ed|d|ing)?\\b`, 'i');
+      const m = v.ex.match(re);
+      if (m) {
+        return { v, answer: m[0], masked: v.ex.replace(re, '__________') };
+      }
+    }
+    return null;
+  }
+
+  /** Sinh bộ bài tập chuẩn cấu trúc sách Destination (Phần A–F) */
+  EP.buildDestExercises = function (us, allUnits) {
+    const fullPool = allUnits.flatMap(u => u.vocab || []);
+    const merged = { topic: [], pv: [], ppc: [], idiom: [], wf: [], grammar: [] };
+    us.forEach(u => {
+      const c = EP.classifyDestUnit(u);
+      merged.topic.push(...c.topic);
+      merged.pv.push(...c.pv);
+      merged.ppc.push(...c.ppc);
+      merged.idiom.push(...c.idiom);
+      merged.wf.push(...c.wf);
+      (u.exercises || []).forEach(ex => merged.grammar.push({ tag: `${u.unit} · Grammar & Exam`, ...ex }));
+    });
+
+    const pickGapSet = (arr, limit) => {
+      const items = [];
+      for (const v of shuffle(arr)) {
+        const mk = maskInSentence(v);
+        if (mk) items.push(mk);
+        if (items.length >= limit) break;
+      }
+      return items;
+    };
+
+    const pickMcqSet = (arr, fallbackPool, limit, label) => {
+      const src = shuffle(arr).slice(0, limit);
+      return src.map(v => {
+        const mk = maskInSentence(v);
+        const pool = arr.length >= 4 ? arr : fallbackPool;
+        const ds = shuffle(pool.filter(x => x.en.toLowerCase() !== v.en.toLowerCase())).slice(0, 3);
+        if (ds.length < 3) return null;
+        const opts = shuffle([v, ...ds]);
+        return {
+          tag: label,
+          q: mk ? `${mk.masked}  (${v.vi})` : `Chọn đáp án có nghĩa "${v.vi}":`,
+          o: opts.map(x => x.en),
+          a: opts.indexOf(v),
+          tip: `${v.en} ${v.ipa || ''} = ${v.vi}. Ví dụ: ${v.ex}`
+        };
+      }).filter(Boolean);
+    };
+
+    // Part A: Topic Vocabulary (Word Bank gap-fill)
+    const partA = pickGapSet(merged.topic, 8);
+    // Part B: Phrasal Verbs (Word Bank gap-fill or contextual MCQ)
+    const partB = pickGapSet(merged.pv, 6);
+    const partB_mcq = partB.length < 4 && merged.pv.length >= 2 ? pickMcqSet(merged.pv, fullPool, 6, 'Phrasal Verbs') : [];
+    // Part C: Phrases, Patterns & Collocations (contextual MCQ)
+    const partC = merged.ppc.length ? pickMcqSet(merged.ppc, fullPool, 6, 'Phrases, Patterns & Collocations') : [];
+    // Part D: Idioms (Idiom Bank gap-fill or contextual MCQ)
+    const partD = pickGapSet(merged.idiom, 6);
+    const partD_mcq = partD.length < 3 && merged.idiom.length >= 2 ? pickMcqSet(merged.idiom, fullPool, 6, 'Idioms') : [];
+    // Part E: Word Formation (CAPITALISED root word → derivative)
+    const partE = shuffle(merged.wf).slice(0, 6).map(w => {
+      const firstForm = w.forms.split(/[\/,]/)[0].trim();
+      return {
+        root: w.root.toUpperCase(),
+        rootRaw: w.root,
+        answer: firstForm,
+        allForms: w.forms,
+        prompt: `Biến đổi từ gốc trong ngoặc để tạo từ đúng họ từ:  ${w.root}  →  __________`
+      };
+    });
+
+    return { partA, partB, partB_mcq, partC, partD, partD_mcq, partE, partF: merged.grammar };
+  };
+
   /** Màn hình tự học chi tiết 1 cuốn sách (lọc theo Unit + 5 tab + Tải Word) */
   EP.renderBookDetail = function (view, id, onUpsell, initialUnit) {
     const b = EP.bookById(id);
@@ -148,38 +263,106 @@ window.EP = window.EP || {};
     }
 
     /* ----- 1. TỪ VỰNG (kèm IPA, từ loại, giải thích cách dùng, ví dụ) ----- */
+    let secFilter = 'all';
+    function renderVocabCard(v) {
+      return `
+        <div class="vc-item">
+          <div class="vc-main">
+            <div>
+              <b class="vc-en">${esc(v.en)}</b>
+              ${v.pos ? `<span class="vc-pos">${esc(v.pos)}</span>` : ''}
+              <span class="vc-ipa">${esc(v.ipa)}</span>
+            </div>
+            <div class="vc-vi">${esc(v.vi)}</div>
+            ${v.usage ? `<div class="vc-usage">${esc(v.usage)}</div>` : ''}
+            <div class="vc-ex">"${esc(v.ex)}"</div>
+          </div>
+          <div class="vc-btns">
+            <button class="icon-btn say" data-t="${esc(v.en)}" title="Nghe từ">${EP.icon('volume', 17)}</button>
+            <button class="icon-btn say-ex" data-t="${esc(v.ex)}" title="Nghe câu ví dụ">${EP.icon('play', 15)}</button>
+          </div>
+        </div>`;
+    }
+
     function renderVocab(body) {
       const us = activeUnits();
       const totalV = us.reduce((s, u) => s + (u.vocab || []).length, 0);
-      body.innerHTML = `
-        <div class="bk-bar">
-          <p class="muted sm"><b>${totalV} từ vựng</b> ${unitIdx >= 0 ? `trong ${esc(units[unitIdx].unit)}: ${esc(units[unitIdx].title)}` : `theo ${units.length} Units`}. Bấm loa để nghe phát âm.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn ghost sm do-vquiz">Bài tập từ vựng</button>
-            <button class="btn primary sm play-book-vocab">${EP.icon('gamepad', 16)} Chơi game bộ từ này</button>
+      const isDest = b.group === 'dest';
+
+      if (isDest) {
+        const clsList = us.map(u => ({ u, c: EP.classifyDestUnit(u) }));
+        const counts = {
+          topic: clsList.reduce((s, x) => s + x.c.topic.length, 0),
+          pv: clsList.reduce((s, x) => s + x.c.pv.length, 0),
+          ppc: clsList.reduce((s, x) => s + x.c.ppc.length, 0),
+          idiom: clsList.reduce((s, x) => s + x.c.idiom.length, 0),
+          wf: clsList.reduce((s, x) => s + x.c.wf.length, 0)
+        };
+        const sections = [
+          ['topic', 'Topic Vocabulary', 'Từ vựng theo chủ đề', counts.topic],
+          ['pv', 'Phrasal Verbs', 'Cụm động từ', counts.pv],
+          ['ppc', 'Phrases, Patterns & Collocations', 'Cụm từ, Collocations & Cấu trúc', counts.ppc],
+          ['idiom', 'Idioms', 'Thành ngữ', counts.idiom],
+          ['wf', 'Word Formation', 'Cấu tạo từ', counts.wf]
+        ].filter(x => x[3] > 0);
+        if (secFilter !== 'all' && !sections.some(x => x[0] === secFilter)) secFilter = 'all';
+
+        body.innerHTML = `
+          <div class="bk-bar">
+            <p class="muted sm"><b>${totalV} mục từ vựng</b> ${unitIdx >= 0 ? `trong ${esc(units[unitIdx].unit)}: ${esc(units[unitIdx].title)}` : `theo ${units.length} Units`} — chia theo đúng các mục trong sách Destination.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn ghost sm do-vquiz">Làm bài tập chuẩn sách</button>
+              <button class="btn primary sm play-book-vocab">${EP.icon('gamepad', 16)} Chơi game bộ từ này</button>
+            </div>
           </div>
-        </div>
-        ${us.map(u => `
-          <div class="unit-block">
-            <div class="ub-head"><b>${esc(u.unit)}</b> <span>${esc(u.title)}</span></div>
-            <div class="vocab-cards">${(u.vocab || []).map(v => `
-              <div class="vc-item">
-                <div class="vc-main">
-                  <div>
-                    <b class="vc-en">${esc(v.en)}</b>
-                    ${v.pos ? `<span class="vc-pos">${esc(v.pos)}</span>` : ''}
-                    <span class="vc-ipa">${esc(v.ipa)}</span>
-                  </div>
-                  <div class="vc-vi">${esc(v.vi)}</div>
-                  ${v.usage ? `<div class="vc-usage">${esc(v.usage)}</div>` : ''}
-                  <div class="vc-ex">"${esc(v.ex)}"</div>
-                </div>
-                <div class="vc-btns">
-                  <button class="icon-btn say" data-t="${esc(v.en)}" title="Nghe từ">${EP.icon('volume', 17)}</button>
-                  <button class="icon-btn say-ex" data-t="${esc(v.ex)}" title="Nghe câu ví dụ">${EP.icon('play', 15)}</button>
-                </div>
-              </div>`).join('')}</div>
-          </div>`).join('')}`;
+          ${sections.length > 1 ? `
+          <div class="dest-sec-bar" role="tablist" aria-label="Các mục từ vựng trong sách">
+            <button class="dest-sec-pill ${secFilter === 'all' ? 'on' : ''}" data-sf="all">Tất cả các mục (${totalV})</button>
+            ${sections.map(([k, enLbl, , cnt]) => `<button class="dest-sec-pill ${secFilter === k ? 'on' : ''}" data-sf="${k}">${esc(enLbl)} (${cnt})</button>`).join('')}
+          </div>` : ''}
+          ${clsList.map(({ u, c }) => `
+            <div class="unit-block">
+              <div class="ub-head"><b>${esc(u.unit)}</b> <span>${esc(u.title)}</span></div>
+              ${(secFilter === 'all' || secFilter === 'topic') && c.topic.length ? `
+                <div class="dest-cat-head"><span class="dest-cat-tag">Topic Vocabulary</span><small>${c.topic.length} từ vựng chủ đề</small></div>
+                <div class="vocab-cards">${c.topic.map(renderVocabCard).join('')}</div>` : ''}
+              ${(secFilter === 'all' || secFilter === 'pv') && c.pv.length ? `
+                <div class="dest-cat-head"><span class="dest-cat-tag pv">Phrasal Verbs</span><small>${c.pv.length} cụm động từ</small></div>
+                <div class="vocab-cards">${c.pv.map(renderVocabCard).join('')}</div>` : ''}
+              ${(secFilter === 'all' || secFilter === 'ppc') && c.ppc.length ? `
+                <div class="dest-cat-head"><span class="dest-cat-tag ppc">Phrases, Patterns & Collocations</span><small>${c.ppc.length} cụm & cấu trúc</small></div>
+                <div class="vocab-cards">${c.ppc.map(renderVocabCard).join('')}</div>` : ''}
+              ${(secFilter === 'all' || secFilter === 'idiom') && c.idiom.length ? `
+                <div class="dest-cat-head"><span class="dest-cat-tag idiom">Idioms</span><small>${c.idiom.length} thành ngữ</small></div>
+                <div class="vocab-cards">${c.idiom.map(renderVocabCard).join('')}</div>` : ''}
+              ${(secFilter === 'all' || secFilter === 'wf') && c.wf.length ? `
+                <div class="dest-cat-head"><span class="dest-cat-tag wf">Word Formation</span><small>${c.wf.length} họ từ gốc</small></div>
+                <div class="wf-grid">${c.wf.map(w => `
+                  <div class="wf-card">
+                    <b class="wf-root">${esc(w.root.toUpperCase())}</b>
+                    <span class="wf-arrow">→</span>
+                    <span class="wf-forms">${esc(w.forms)}</span>
+                  </div>`).join('')}</div>` : ''}
+            </div>`).join('')}`;
+
+        $$('.dest-sec-pill', body).forEach(btn => btn.onclick = () => {
+          EP.sfx.click(); secFilter = btn.dataset.sf; renderVocab(body);
+        });
+      } else {
+        body.innerHTML = `
+          <div class="bk-bar">
+            <p class="muted sm"><b>${totalV} từ vựng</b> ${unitIdx >= 0 ? `trong ${esc(units[unitIdx].unit)}: ${esc(units[unitIdx].title)}` : `theo ${units.length} Units`}. Bấm loa để nghe phát âm.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn ghost sm do-vquiz">Bài tập từ vựng</button>
+              <button class="btn primary sm play-book-vocab">${EP.icon('gamepad', 16)} Chơi game bộ từ này</button>
+            </div>
+          </div>
+          ${us.map(u => `
+            <div class="unit-block">
+              <div class="ub-head"><b>${esc(u.unit)}</b> <span>${esc(u.title)}</span></div>
+              <div class="vocab-cards">${(u.vocab || []).map(renderVocabCard).join('')}</div>
+            </div>`).join('')}`;
+      }
 
       $$('.say, .say-ex', body).forEach(btn => btn.onclick = () => EP.speak(btn.dataset.t));
       $('.do-vquiz', body).onclick = () => { tab = 'exercises'; draw(); };
@@ -327,9 +510,146 @@ window.EP = window.EP || {};
       $('.w-toggle', body).onclick = () => $('.w-sample', body).classList.toggle('hidden');
     }
 
-    /* ----- 5. BÀI TẬP BỔ TRỢ (TỪ VỰNG + NGỮ PHÁP & NGỮ ÂM) ----- */
+    /* ----- 5. BÀI TẬP BỔ TRỢ (CHUẨN SÁCH DESTINATION A–F HOẶC GLOBAL SUCCESS) ----- */
+    function renderDestExercises(body, us) {
+      const exSet = EP.buildDestExercises(us, units);
+      const gapGroups = [];
+      const mcqGroups = [];
+      let secIdx = 0;
+      const secLetter = () => String.fromCharCode(65 + secIdx++);
+
+      const renderGapBlock = (letter, title, instr, items, isWf) => {
+        if (!items.length) return '';
+        const gId = gapGroups.length;
+        gapGroups.push({ items, isWf });
+        const bank = !isWf ? [...items].map(x => x.v.en).sort((a, c) => a.localeCompare(c)) : [];
+        return `
+          <div class="dest-ex-sec">
+            <div class="dest-ex-head"><span class="dest-ex-badge">Exercise ${letter}</span><h3>${esc(title)}</h3></div>
+            <p class="muted sm" style="margin:0 0 10px">${esc(instr)}</p>
+            ${bank.length ? `<div class="word-bank">${bank.map(w => `<span class="wb-chip">${esc(w)}</span>`).join('')}</div>` : ''}
+            <div class="fill-list">${items.map((it, idx) => `
+              <article class="study-card fill-card" data-gid="${gId}" data-fi="${idx}">
+                <div class="sc-num">${letter}.${idx + 1} ${isWf ? `· Từ gốc: <b class="wf-cap">${esc(it.root)}</b>` : `· Gợi ý nghĩa: ${esc(it.v.vi)}`}</div>
+                <p class="sc-q">${esc(isWf ? it.prompt : it.masked)}</p>
+                <div class="fill-row">
+                  <input class="input fill-in" placeholder="${isWf ? 'Gõ dạng từ đúng (Word Formation)...' : 'Điền từ/cụm từ phù hợp...'}" autocomplete="off" spellcheck="false">
+                  <button class="btn primary sm fill-chk">Kiểm tra</button>
+                </div>
+                <div class="fill-fb"></div>
+              </article>`).join('')}</div>
+          </div>`;
+      };
+
+      const renderMcqBlock = (letter, title, instr, items) => {
+        if (!items.length) return '';
+        const mId = mcqGroups.length;
+        mcqGroups.push(items);
+        return `
+          <div class="dest-ex-sec">
+            <div class="dest-ex-head"><span class="dest-ex-badge">${esc('Exercise ' + letter)}</span><h3>${esc(title)}</h3></div>
+            <p class="muted sm" style="margin:0 0 10px">${esc(instr)}</p>
+            <div class="ex-list">${items.map((ex, idx) => `
+              <article class="study-card ex-card" data-mid="${mId}" data-idx="${idx}">
+                <div class="sc-num">${letter}.${idx + 1} · ${esc(ex.tag || '')}</div>
+                <p class="sc-q">${esc(ex.q)}</p>
+                <div class="mini-mcq">
+                  ${ex.o.map((opt, k) => `<button class="mini-opt" data-k="${k}">${esc(opt)}</button>`).join('')}
+                </div>
+                <div class="ex-fb"></div>
+              </article>`).join('')}</div>
+          </div>`;
+      };
+
+      const blocks = [
+        renderGapBlock(secLetter(), 'Topic Vocabulary — Complete using the words in the box', 'Chọn từ trong khung Word Bank và điền dạng đúng vào chỗ trống (chuẩn bài tập mục A trong sách).', exSet.partA, false),
+        exSet.partB.length >= 4
+          ? renderGapBlock(secLetter(), 'Phrasal Verbs — Complete using the correct form of the phrasal verbs', 'Hoàn thành câu với cụm động từ thích hợp từ bảng gợi ý (chuẩn bài tập mục Phrasal Verbs).', exSet.partB, false)
+          : renderMcqBlock(secLetter(), 'Phrasal Verbs — Circle the correct phrasal verb', 'Chọn cụm động từ đúng hoàn thành mỗi câu sau.', exSet.partB_mcq),
+        renderMcqBlock(secLetter(), 'Phrases, Patterns & Collocations — Circle the correct word/phrase', 'Chọn cụm từ, giới từ hoặc collocation chuẩn xác nhất cho mỗi câu.', exSet.partC),
+        exSet.partD.length >= 3
+          ? renderGapBlock(secLetter(), 'Idioms — Complete the sentences using the correct idiom', 'Hoàn thành câu với thành ngữ tương ứng trong khung.', exSet.partD, false)
+          : renderMcqBlock(secLetter(), 'Idioms — Choose the correct idiom', 'Chọn thành ngữ đúng với ngữ cảnh và nghĩa cho sẵn.', exSet.partD_mcq),
+        renderGapBlock(secLetter(), 'Word Formation — Use the word given in CAPITALS to form a word that fits', 'Dùng từ gốc IN HOA để tạo từ cùng họ (Word Formation chuẩn Cambridge FCE/CAE/CPE).', exSet.partE, true),
+        renderMcqBlock(secLetter(), 'Grammar & Exam Practice — Choose the correct answer', 'Bài tập trọng tâm Ngữ pháp & Luyện đề theo đúng chuyên đề của Unit.', exSet.partF)
+      ].filter(Boolean);
+
+      const totalQ = gapGroups.reduce((s, g) => s + g.items.length, 0) + mcqGroups.reduce((s, m) => s + m.length, 0);
+      let correctCount = 0;
+
+      body.innerHTML = `
+        <div class="bk-bar">
+          <p class="muted sm">Bộ bài tập chuẩn sách <b>${esc(b.title)}</b> (${totalQ} câu chia theo từng mục A–${String.fromCharCode(64 + blocks.length)}).</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="hud-chip ex-score">0 / ${totalQ} đúng</span>
+            <button class="btn ghost sm new-set">Đổi bộ câu mới</button>
+            <button class="btn ghost sm dl-ex">${EP.icon('download', 15)} Tải phiếu Word</button>
+          </div>
+        </div>
+        ${blocks.join('')}`;
+
+      $('.new-set', body).onclick = () => { EP.sfx.click(); renderDestExercises(body, us); };
+      $('.dl-ex', body).onclick = () => { EP.sfx.click(); EP.exportBookWord(b, unitIdx); EP.toast('Đang tải file Word phiếu bài tập chuẩn sách + đáp án!', 'ok'); };
+
+      const bumpScore = () => { $('.ex-score', body).textContent = `${correctCount} / ${totalQ} đúng`; };
+
+      $$('.fill-card', body).forEach(card => {
+        const g = gapGroups[+card.dataset.gid];
+        const it = g.items[+card.dataset.fi];
+        const inp = $('.fill-in', card), chk = $('.fill-chk', card), fb = $('.fill-fb', card);
+        const verify = () => {
+          const val = inp.value.trim().toLowerCase();
+          if (!val) return;
+          inp.disabled = true; chk.disabled = true;
+          let ok = false;
+          if (g.isWf) {
+            const validList = it.allForms.toLowerCase().split(/[\/,]/).map(s => s.trim()).filter(Boolean);
+            ok = validList.includes(val);
+            if (ok) {
+              correctCount++; bumpScore(); EP.sfx.correct(); EP.state.xp += 5; EP.save();
+              fb.innerHTML = `<div class="tip ok">Chính xác! <b>${esc(it.root)}</b> → <b>${esc(it.allForms)}</b>.</div>`;
+            } else {
+              EP.sfx.wrong();
+              fb.innerHTML = `<div class="tip no">Đáp án chuẩn: <b>${esc(it.allForms)}</b> (từ gốc: ${esc(it.root)}).</div>`;
+            }
+          } else {
+            const accept = [it.answer.toLowerCase(), it.v.en.toLowerCase()];
+            ok = accept.includes(val);
+            if (ok) {
+              correctCount++; bumpScore(); EP.sfx.correct(); EP.state.xp += 5; EP.save();
+              fb.innerHTML = `<div class="tip ok">Chính xác! <b>${esc(it.v.en)}</b> ${esc(it.v.ipa || '')} = ${esc(it.v.vi)}.</div>`;
+            } else {
+              EP.sfx.wrong();
+              fb.innerHTML = `<div class="tip no">Đáp án: <b>${esc(it.answer)}</b> (${esc(it.v.en)} = ${esc(it.v.vi)}). Câu đầy đủ: "${esc(it.v.ex)}"</div>`;
+            }
+          }
+        };
+        chk.onclick = verify;
+        inp.onkeydown = e => { if (e.key === 'Enter') verify(); };
+      });
+
+      $$('.ex-card', body).forEach(card => {
+        const ex = mcqGroups[+card.dataset.mid][+card.dataset.idx];
+        const fb = $('.ex-fb', card);
+        $$('.mini-opt', card).forEach(btn => btn.onclick = () => {
+          const k = +btn.dataset.k;
+          $$('.mini-opt', card).forEach(x => x.disabled = true);
+          if (k === ex.a) {
+            correctCount++; bumpScore(); btn.classList.add('ok'); EP.sfx.correct(); EP.state.xp += 5; EP.save();
+            fb.innerHTML = `<div class="tip ok">Chính xác! ${esc(ex.tip || '')}</div>`;
+          } else {
+            btn.classList.add('no');
+            card.querySelector(`[data-k="${ex.a}"]`).classList.add('ok');
+            EP.sfx.wrong();
+            fb.innerHTML = `<div class="tip no">Chưa đúng. ${esc(ex.tip || '')}</div>`;
+          }
+        });
+      });
+    }
+
     function renderExercises(body) {
       const us = activeUnits();
+      if (b.group === 'dest') return renderDestExercises(body, us);
       const grammarEx = us.flatMap(u => (u.exercises || []).map(ex => ({ tag: `${u.unit} · Ngữ pháp & Ngữ âm`, ...ex })));
       // Tự động sinh bộ câu hỏi Bài tập Từ vựng từ chính các từ trong Unit đang chọn
       const pool = us.flatMap(u => u.vocab || []);
