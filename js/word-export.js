@@ -63,27 +63,30 @@ ${bodyHtml}
     selected.forEach(u => {
       html += `<h2>${esc(u.unit)} — ${esc(u.title)}</h2>`;
 
-      // 1. Bảng từ vựng (chia đúng 5 mục chuẩn sách nếu là Destination)
+      // 1. Bảng từ vựng (Destination: chỉ xuất cho Unit Từ vựng, chia đúng 5 mục chuẩn sách)
+      const destType = book.group === 'dest' && EP.destUnitType ? EP.destUnitType(u) : 'both';
       if (book.group === 'dest' && EP.classifyDestUnit) {
-        const cls = EP.classifyDestUnit(u);
-        const renderVocabTbl = (heading, arr) => {
-          if (!arr || !arr.length) return '';
-          let t = `<h3>${esc(heading)} (${arr.length})</h3>
-          <table><thead><tr><th style="width:19%">Từ / Cụm từ</th><th style="width:15%">Phiên âm</th><th style="width:22%">Nghĩa tiếng Việt</th><th style="width:19%">Ghi chú</th><th>Ví dụ minh hoạ</th></tr></thead><tbody>`;
-          arr.forEach(v => {
-            t += `<tr><td><b>${esc(v.en)}</b>${v.pos ? ` <i>(${esc(v.pos)})</i>` : ''}</td><td>${esc(v.ipa)}</td><td>${esc(v.vi)}</td><td>${esc(v.usage || '')}</td><td>${esc(v.ex)}</td></tr>`;
-          });
-          return t + `</tbody></table>`;
-        };
-        html += renderVocabTbl('I.1. Topic Vocabulary (Từ vựng theo chủ đề)', cls.topic);
-        html += renderVocabTbl('I.2. Phrasal Verbs (Cụm động từ)', cls.pv);
-        html += renderVocabTbl('I.3. Phrases, Patterns & Collocations', cls.ppc);
-        html += renderVocabTbl('I.4. Idioms (Thành ngữ)', cls.idiom);
-        if (cls.wf && cls.wf.length) {
-          html += `<h3>I.5. Word Formation (Cấu tạo từ — ${cls.wf.length} họ từ)</h3>
-          <table><thead><tr><th style="width:25%">Từ gốc</th><th>Các dạng từ phái sinh</th></tr></thead><tbody>` +
-          cls.wf.map(w => `<tr><td><b>${esc(w.root.toUpperCase())}</b></td><td>${esc(w.forms)}</td></tr>`).join('') +
-          `</tbody></table>`;
+        if (destType !== 'grammar') {
+          const cls = EP.classifyDestUnit(u);
+          const renderVocabTbl = (heading, arr) => {
+            if (!arr || !arr.length) return '';
+            let t = `<h3>${esc(heading)} (${arr.length})</h3>
+            <table><thead><tr><th style="width:19%">Từ / Cụm từ</th><th style="width:15%">Phiên âm</th><th style="width:22%">Nghĩa tiếng Việt</th><th style="width:19%">Ghi chú</th><th>Ví dụ minh hoạ</th></tr></thead><tbody>`;
+            arr.forEach(v => {
+              t += `<tr><td><b>${esc(v.en)}</b>${v.pos ? ` <i>(${esc(v.pos)})</i>` : ''}</td><td>${esc(v.ipa)}</td><td>${esc(v.vi)}</td><td>${esc(v.usage || '')}</td><td>${esc(v.ex)}</td></tr>`;
+            });
+            return t + `</tbody></table>`;
+          };
+          html += renderVocabTbl('1. Topic Vocabulary (Từ vựng theo chủ đề)', cls.topic);
+          html += renderVocabTbl('2. Phrasal Verbs (Cụm động từ)', cls.pv);
+          html += renderVocabTbl('3. Phrases, Patterns & Collocations', cls.ppc);
+          html += renderVocabTbl('4. Idioms (Thành ngữ)', cls.idiom);
+          if (cls.wf && cls.wf.length) {
+            html += `<h3>5. Word Formation (Cấu tạo từ — ${cls.wf.length} họ từ)</h3>
+            <table><thead><tr><th style="width:25%">Từ gốc</th><th>Các dạng từ phái sinh</th></tr></thead><tbody>` +
+            cls.wf.map(w => `<tr><td><b>${esc(w.root.toUpperCase())}</b></td><td>${esc(w.forms)}</td></tr>`).join('') +
+            `</tbody></table>`;
+          }
         }
       } else if (u.vocab && u.vocab.length) {
         const hasUsage = u.vocab.some(v => v.usage);
@@ -95,8 +98,8 @@ ${bodyHtml}
         html += `</tbody></table>`;
       }
 
-      // 2. Ngữ âm
-      if (u.phonetics && u.phonetics.length) {
+      // 2. Ngữ âm (Destination không có mục Ngữ âm)
+      if (book.group !== 'dest' && u.phonetics && u.phonetics.length) {
         html += `<h3>II. Ngữ âm & Trọng âm (Pronunciation)</h3>`;
         u.phonetics.forEach(p => {
           html += `<div class="box"><div class="formula">${esc(p.title)}</div><div>${esc(p.rule)}</div>`;
@@ -107,9 +110,9 @@ ${bodyHtml}
         });
       }
 
-      // 3. Ngữ pháp
-      if (u.grammar && u.grammar.length) {
-        html += `<h3>III. Giải thích Ngữ pháp (Grammar)</h3>`;
+      // 3. Ngữ pháp (Destination: chỉ xuất cho Unit Ngữ pháp)
+      if ((book.group !== 'dest' || destType !== 'vocab') && u.grammar && u.grammar.length) {
+        html += `<h3>${book.group === 'dest' ? 'Giải thích Ngữ pháp (Grammar)' : 'III. Giải thích Ngữ pháp (Grammar)'}</h3>`;
         u.grammar.forEach(g => {
           html += `<div class="box"><div class="formula">${esc(g.title)}: ${esc(g.formula)}</div><div>${esc(g.explain)}</div>`;
           if (g.examples && g.examples.length) {

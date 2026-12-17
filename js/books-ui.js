@@ -60,6 +60,14 @@ window.EP = window.EP || {};
     }).join('');
   };
 
+  /** Xác định loại Unit của sách Destination: 'grammar' | 'vocab' | 'both' */
+  EP.destUnitType = function (u) {
+    const t = String(u && u.title || '');
+    if (/^grammar\b/i.test(t)) return 'grammar';
+    if (/^vocabulary\b/i.test(t)) return 'vocab';
+    return 'both';
+  };
+
   /** Phân loại từ vựng của 1 Unit Destination theo đúng 5 mục trong sách */
   EP.classifyDestUnit = function (u) {
     const res = { topic: [], pv: [], ppc: [], idiom: [], wf: [] };
@@ -111,15 +119,19 @@ window.EP = window.EP || {};
   /** Sinh bộ bài tập chuẩn cấu trúc sách Destination (Phần A–F) */
   EP.buildDestExercises = function (us, allUnits) {
     const fullPool = allUnits.flatMap(u => u.vocab || []);
+    const onlyGrammar = us.length > 0 && us.every(u => EP.destUnitType(u) === 'grammar');
     const merged = { topic: [], pv: [], ppc: [], idiom: [], wf: [], grammar: [] };
     us.forEach(u => {
-      const c = EP.classifyDestUnit(u);
-      merged.topic.push(...c.topic);
-      merged.pv.push(...c.pv);
-      merged.ppc.push(...c.ppc);
-      merged.idiom.push(...c.idiom);
-      merged.wf.push(...c.wf);
-      (u.exercises || []).forEach(ex => merged.grammar.push({ tag: `${u.unit} · Grammar & Exam`, ...ex }));
+      const ut = EP.destUnitType(u);
+      if (!onlyGrammar && ut !== 'grammar') {
+        const c = EP.classifyDestUnit(u);
+        merged.topic.push(...c.topic);
+        merged.pv.push(...c.pv);
+        merged.ppc.push(...c.ppc);
+        merged.idiom.push(...c.idiom);
+        merged.wf.push(...c.wf);
+      }
+      (u.exercises || []).forEach(ex => merged.grammar.push({ tag: `${u.unit} · ${ut === 'vocab' ? 'Vocabulary Exam Practice' : 'Grammar & Exam Practice'}`, ...ex }));
     });
 
     const pickGapSet = (arr, limit) => {
@@ -198,13 +210,23 @@ window.EP = window.EP || {};
 
     function draw() {
       if (stopRec) { try { stopRec(); } catch (e) {} stopRec = null; }
-      const tabs = [
-        ['vocab', 'Từ vựng'],
-        ['grammar', 'Ngữ pháp'],
-        ['phonetics', 'Ngữ âm'],
-        ['skills', '4 Kỹ năng'],
-        ['exercises', 'Bài tập']
-      ];
+      const isDest = b.group === 'dest';
+      let tabs;
+      if (isDest) {
+        const curType = unitIdx >= 0 ? EP.destUnitType(units[unitIdx]) : 'both';
+        if (curType === 'grammar') tabs = [['grammar', 'Ngữ pháp'], ['exercises', 'Bài tập']];
+        else if (curType === 'vocab') tabs = [['vocab', 'Từ vựng'], ['exercises', 'Bài tập']];
+        else tabs = [['vocab', 'Từ vựng'], ['grammar', 'Ngữ pháp'], ['exercises', 'Bài tập']];
+      } else {
+        tabs = [
+          ['vocab', 'Từ vựng'],
+          ['grammar', 'Ngữ pháp'],
+          ['phonetics', 'Ngữ âm'],
+          ['skills', '4 Kỹ năng'],
+          ['exercises', 'Bài tập']
+        ];
+      }
+      if (!tabs.some(([k]) => k === tab)) tab = tabs[0][0];
       view.innerHTML = `
         <div class="page-head row" style="justify-content:space-between;flex-wrap:wrap">
           <div style="display:flex;align-items:center;gap:12px">
@@ -290,7 +312,9 @@ window.EP = window.EP || {};
       const isDest = b.group === 'dest';
 
       if (isDest) {
-        const clsList = us.map(u => ({ u, c: EP.classifyDestUnit(u) }));
+        const vocabUs = us.filter(u => EP.destUnitType(u) !== 'grammar');
+        const clsList = vocabUs.map(u => ({ u, c: EP.classifyDestUnit(u) }));
+        const totalDestV = vocabUs.reduce((s, u) => s + (u.vocab || []).length, 0);
         const counts = {
           topic: clsList.reduce((s, x) => s + x.c.topic.length, 0),
           pv: clsList.reduce((s, x) => s + x.c.pv.length, 0),
@@ -309,7 +333,7 @@ window.EP = window.EP || {};
 
         body.innerHTML = `
           <div class="bk-bar">
-            <p class="muted sm"><b>${totalV} mục từ vựng</b> ${unitIdx >= 0 ? `trong ${esc(units[unitIdx].unit)}: ${esc(units[unitIdx].title)}` : `theo ${units.length} Units`} — chia theo đúng các mục trong sách Destination.</p>
+            <p class="muted sm"><b>${totalDestV} mục từ vựng</b> ${unitIdx >= 0 ? `trong ${esc(units[unitIdx].unit)}: ${esc(units[unitIdx].title)}` : `theo ${vocabUs.length} Vocabulary Units`} — chia theo đúng các mục trong sách Destination.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn ghost sm do-vquiz">Làm bài tập chuẩn sách</button>
               <button class="btn primary sm play-book-vocab">${EP.icon('gamepad', 16)} Chơi game bộ từ này</button>
@@ -317,7 +341,7 @@ window.EP = window.EP || {};
           </div>
           ${sections.length > 1 ? `
           <div class="dest-sec-bar" role="tablist" aria-label="Các mục từ vựng trong sách">
-            <button class="dest-sec-pill ${secFilter === 'all' ? 'on' : ''}" data-sf="all">Tất cả các mục (${totalV})</button>
+            <button class="dest-sec-pill ${secFilter === 'all' ? 'on' : ''}" data-sf="all">Tất cả các mục (${totalDestV})</button>
             ${sections.map(([k, enLbl, , cnt]) => `<button class="dest-sec-pill ${secFilter === k ? 'on' : ''}" data-sf="${k}">${esc(enLbl)} (${cnt})</button>`).join('')}
           </div>` : ''}
           ${clsList.map(({ u, c }) => `
@@ -379,7 +403,7 @@ window.EP = window.EP || {};
 
     /* ----- 2. NGỮ PHÁP ----- */
     function renderGrammar(body) {
-      const us = activeUnits();
+      const us = b.group === 'dest' ? activeUnits().filter(u => EP.destUnitType(u) !== 'vocab') : activeUnits();
       body.innerHTML = us.map(u => (u.grammar || []).map(g => `
         <article class="study-card">
           <div class="sc-num">${esc(u.unit)} · ${esc(u.title)}</div>
