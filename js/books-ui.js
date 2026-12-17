@@ -61,7 +61,7 @@ window.EP = window.EP || {};
   };
 
   /** Màn hình tự học chi tiết 1 cuốn sách (lọc theo Unit + 5 tab + Tải Word) */
-  EP.renderBookDetail = function (view, id, onUpsell) {
+  EP.renderBookDetail = function (view, id, onUpsell, initialUnit) {
     const b = EP.bookById(id);
     if (!b) return EP.go('#/learn');
     if (isLockedBook(b)) {
@@ -70,7 +70,12 @@ window.EP = window.EP || {};
     }
 
     const units = EP.bookUnits(b);
-    let unitIdx = -1; // -1 = Tất cả Units
+    let unitIdx = units.length > 0 ? 0 : -1; // Mặc định mở riêng lẻ Unit 1
+    if (initialUnit === 'all') unitIdx = -1;
+    else if (initialUnit && /^\d+$/.test(initialUnit)) {
+      const n = parseInt(initialUnit, 10) - 1;
+      if (n >= 0 && n < units.length) unitIdx = n;
+    }
     let tab = 'vocab';
     let stopRec = null;
 
@@ -99,12 +104,16 @@ window.EP = window.EP || {};
 
         ${units.length > 1 ? `
         <div class="unit-nav">
-          <button class="icon-btn u-prev" title="Unit trước" aria-label="Unit trước" ${unitIdx <= -1 ? 'disabled' : ''}>‹</button>
+          <button class="icon-btn u-prev" title="Unit trước" aria-label="Unit trước" ${unitIdx <= 0 ? 'disabled' : ''}>‹</button>
           <select class="unit-select" aria-label="Chọn Unit">
-            <option value="-1" ${unitIdx === -1 ? 'selected' : ''}>Tất cả (${units.length} Units)</option>
             ${units.map((u, i) => `<option value="${i}" ${unitIdx === i ? 'selected' : ''}>${esc(u.unit)} — ${esc(u.title)}</option>`).join('')}
+            <option value="-1" ${unitIdx === -1 ? 'selected' : ''}>Xem gộp tất cả (${units.length} Units)</option>
           </select>
           <button class="icon-btn u-next" title="Unit tiếp theo" aria-label="Unit tiếp theo" ${unitIdx >= units.length - 1 ? 'disabled' : ''}>›</button>
+        </div>
+        <div class="unit-grid" aria-label="Danh sách từng Unit">
+          ${units.map((u, i) => `<button class="unit-pill ${unitIdx === i ? 'on' : ''}" data-u="${i}" title="${esc(u.unit)} — ${esc(u.title)}">${esc(u.unit)}</button>`).join('')}
+          <button class="unit-pill ${unitIdx === -1 ? 'on' : ''}" data-u="-1">Tất cả</button>
         </div>` : ''}
 
         <div class="seg-tabs" role="tablist">
@@ -120,8 +129,11 @@ window.EP = window.EP || {};
       const uSel = $('.unit-select', view);
       if (uSel) {
         uSel.onchange = e => { EP.sfx.click(); unitIdx = +e.target.value; draw(); };
-        $('.u-prev', view).onclick = () => { if (unitIdx > -1) { EP.sfx.click(); unitIdx--; draw(); } };
-        $('.u-next', view).onclick = () => { if (unitIdx < units.length - 1) { EP.sfx.click(); unitIdx++; draw(); } };
+        $('.u-prev', view).onclick = () => { if (unitIdx > 0) { EP.sfx.click(); unitIdx--; draw(); } };
+        $('.u-next', view).onclick = () => { if (unitIdx < units.length - 1) { EP.sfx.click(); unitIdx = unitIdx < 0 ? 0 : unitIdx + 1; draw(); } };
+        $$('.unit-pill', view).forEach(btn => btn.onclick = () => {
+          EP.sfx.click(); unitIdx = +btn.dataset.u; draw();
+        });
       }
       $$('.seg-tab', view).forEach(btn => btn.onclick = () => {
         EP.sfx.click(); tab = btn.dataset.tab; draw();
