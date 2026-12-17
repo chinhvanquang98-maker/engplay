@@ -1,4 +1,4 @@
-const CACHE = 'engplay-v3.5.0';
+const CACHE = 'engplay-v3.6.0';
 const ASSETS = [
   './',
   './index.html',
